@@ -92,10 +92,6 @@
         }
         .toast b { color: #FFFFFF; }
         .toast.fade { opacity: 0; }
-        #danger {
-            position: fixed; inset: 0; z-index: 15; pointer-events: none; opacity: 0;
-            background: radial-gradient(ellipse at center, transparent 35%, rgba(255, 90, 20, 0.5) 100%);
-        }
         #flash { position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: 0; background: #FFFFFF; transition: opacity 0.6s ease; }
 
         /* ---------- 3D labels ---------- */
@@ -149,7 +145,6 @@
     <a href="index.html" class="pill-btn">Back to the site</a>
 </div>
 
-<div id="danger" aria-hidden="true"></div>
 <div id="flash" aria-hidden="true"></div>
 
 <div id="hud" class="hidden">
@@ -261,13 +256,6 @@ const CONTENT = {
                ${links([['Email me', 'mailto:syednahian906@gmail.com'], ['LinkedIn', 'https://www.linkedin.com/in/syed-nahian-760234280/'],
                         ['GitHub', 'https://github.com/Knecrow'], ['WhatsApp', 'https://wa.me/8801735897126'], ['Telegram', 'https://t.me/Knecrow']])}`,
     },
-    blackhole: {
-        kicker: 'Scan · Phenomenon',
-        title: 'Black Hole',
-        body: `<p>A collapsed star so dense that not even light escapes once it crosses the edge, called the event horizon.</p>
-               <p>The blazing disk is gas spinning around it so fast it heats up and glows. Its gravity bends that light over and under the hole, which is why the disk looks wrapped around it.</p>
-               <p><b style="color:#fdba74">Captain’s advice:</b> don’t fly any closer.</p>`,
-    },
     pulsar: {
         kicker: 'Scan · Phenomenon',
         title: 'Pulsar',
@@ -286,10 +274,10 @@ const PLANETS = [
     { id: 'projects',   label: 'Projects',   type: 4, pos: [80, 0, -430],   r: 19, css: '#f0915a', rim: [0.8, 0.3, 0.15] },
     { id: 'contact',    label: 'Contact',    type: 5, pos: [245, 10, -540], r: 11, css: '#cfe3f0', rim: [0.5, 0.65, 0.8] },
 ];
-const BLACK_HOLE = { pos: [-310, 35, -630], r: 22, gravity: 230, kill: 27 };
+// A gargantuan black hole far outside the system: a backdrop you can admire but never reach
+const BLACK_HOLE = { pos: [-450, 760, -3400], size: 3900 };
 const PULSAR = { pos: [380, -25, -760] };
 const WORMHOLES = [[200, 0, -60], [-90, 10, -820]];
-const SUN_POS = [-1500, 650, -2100];
 const WORLD_CENTER = [0, 0, -300], WORLD_RADIUS = 700;
 
 // =====================================================================
@@ -367,9 +355,9 @@ async function start() {
     document.body.appendChild(labelRenderer.domElement);
 
     const uTime = { value: 0 };
-    const sunPos = V3(SUN_POS);
-    scene.add(new THREE.AmbientLight(0x6b7a99, 0.28));
-    const sunLight = new THREE.DirectionalLight(0xffe2b8, 2.0);
+    const sunPos = V3(BLACK_HOLE.pos); // the black hole's glowing disk is the only light source
+    scene.add(new THREE.AmbientLight(0x6b7a99, 0.34));
+    const sunLight = new THREE.DirectionalLight(0xffd2a0, 1.7);
     sunLight.position.copy(sunPos);
     scene.add(sunLight);
 
@@ -448,7 +436,7 @@ async function start() {
             fragmentShader: `varying vec3 vColor; varying float vTw;
                 void main() { float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); gl_FragColor = vec4(vColor * (0.6 + vTw * 0.6), a); }`,
         }));
-        stars.renderOrder = -1;
+        stars.renderOrder = -2;
         sky.add(stars);
     }
 
@@ -460,14 +448,6 @@ async function start() {
     streak.visible = false;
     sky.add(streak);
     const shooting = { t: 0, life: 0, next: 3, from: new THREE.Vector3(), dir: new THREE.Vector3() };
-
-    // =================================================================
-    // SUN
-    // =================================================================
-    const sun = new THREE.Mesh(new THREE.SphereGeometry(70, 48, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.5, 1.5), fog: false }));
-    sun.position.copy(sunPos);
-    sun.add(makeGlow(600, 0xffc46b, 0.55), makeGlow(1600, 0xff8a3d, 0.12));
-    scene.add(sun);
 
     // =================================================================
     // PLANETS — five original worlds, each a custom shader
@@ -649,47 +629,80 @@ async function start() {
     });
 
     // =================================================================
-    // BLACK HOLE — horizon, swirling accretion disk, lensed halo, photon ring
+    // BLACK HOLE — gargantuan and unreachable. Light paths are ray-traced through
+    // curved space into a small texture, shown on a quad that always faces the camera.
     // =================================================================
-    const bh = new THREE.Group();
-    bh.position.set(...BLACK_HOLE.pos);
-    scene.add(bh);
-    const R = BLACK_HOLE.r;
-    const horizon = new THREE.Mesh(new THREE.SphereGeometry(R, 64, 32), new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }));
-    bh.add(horizon);
-    const diskMat = (halo) => new THREE.ShaderMaterial({
-        uniforms: { time: uTime, inner: { value: halo ? R * 1.05 : R * 1.5 }, outer: { value: halo ? R * 2.1 : R * 4.6 }, halo: { value: halo ? 1 : 0 } },
-        side: THREE.DoubleSide, ...additive,
-        vertexShader: `varying vec3 vPos; void main() { vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-        fragmentShader: `uniform float time; uniform float inner; uniform float outer; uniform float halo; varying vec3 vPos; ${NOISE}
+    const BH_RES = 512;
+    const bhTarget = new THREE.WebGLRenderTarget(BH_RES, BH_RES, { type: THREE.HalfFloatType });
+    const bhScene = new THREE.Scene();
+    const bhCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    bhScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+        uniforms: { time: uTime }, depthTest: false, depthWrite: false,
+        vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+        fragmentShader: `uniform float time; varying vec2 vUv; ${NOISE}
             void main() {
-                float r = length(vPos.xy); float t = clamp((r - inner) / (outer - inner), 0.0, 1.0);
-                float a = atan(vPos.y, vPos.x);
-                float ang = a + time * (1.4 - t);
-                float n = fbm(vec3(cos(ang) * 3.0, sin(ang) * 3.0, t * 6.0 + time * 0.05));
-                vec3 hot = vec3(1.0, 0.95, 0.85), mid = vec3(1.0, 0.55, 0.15), cool = vec3(0.65, 0.12, 0.04);
-                vec3 c = mix(hot, mid, smoothstep(0.0, 0.35, t)); c = mix(c, cool, smoothstep(0.35, 1.0, t));
-                float bright = (1.0 - t) * 1.05 + 0.2;
-                float alpha = smoothstep(0.0, 0.06, t) * smoothstep(1.0, 0.55, t);
-                // The lensed halo is brightest above and below the hole
-                alpha *= mix(1.0, pow(abs(sin(a)), 1.4) * 0.9, halo);
-                gl_FragColor = vec4(c * bright * (0.45 + n * 1.1) * alpha, alpha);
+                // Units: event horizon radius = 1. The viewer sits slightly above the disk plane.
+                vec2 uv = vUv * 2.0 - 1.0;
+                vec3 camPos = vec3(0.0, 2.4, -24.0);
+                vec3 fwd = normalize(-camPos);
+                vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), fwd));
+                vec3 up = cross(fwd, right);
+                vec3 vel = normalize(fwd + (uv.x * right + uv.y * up) * 0.78);
+                vec3 pos = camPos;
+                vec3 hv = cross(pos, vel);
+                float h2 = dot(hv, hv);
+                vec3 col = vec3(0.0);
+                float alpha = 0.0;
+                for (int i = 0; i < 180; i++) {
+                    float r = length(pos);
+                    if (r < 1.0) { alpha = 1.0; break; }                 // swallowed: the shadow
+                    if (r > 45.0 && dot(pos, vel) > 0.0) break;           // escaped to space
+                    float dt = clamp(0.05 * r, 0.015, 1.2);
+                    vel += -1.5 * h2 * pos / pow(r, 5.0) * dt;            // light bending near the hole
+                    vec3 npos = pos + vel * dt;
+                    if (pos.y * npos.y < 0.0) {                            // ray crossed the disk plane
+                        vec3 hit = mix(pos, npos, pos.y / (pos.y - npos.y));
+                        float hr = length(hit.xz);
+                        if (hr > 2.6 && hr < 15.0) {
+                            float k = (hr - 2.6) / 12.4;
+                            float ang = atan(hit.z, hit.x) - time * 0.35 / (0.25 + k);
+                            float n = fbm(vec3(cos(ang) * hr * 0.6, sin(ang) * hr * 0.6, hr * 0.9));
+                            vec3 dc = mix(vec3(1.0, 0.93, 0.8), vec3(1.0, 0.55, 0.18), smoothstep(0.0, 0.4, k));
+                            dc = mix(dc, vec3(0.5, 0.12, 0.03), smoothstep(0.4, 1.0, k));
+                            // The side of the disk spinning toward us looks brighter
+                            vec3 tang = normalize(vec3(-hit.z, 0.0, hit.x));
+                            float doppler = clamp(1.0 + 0.75 * dot(tang, -normalize(vel)), 0.25, 2.0);
+                            float dens = smoothstep(0.0, 0.06, k) * smoothstep(1.0, 0.6, k) * (0.3 + n * 0.9);
+                            float a = clamp(dens, 0.0, 1.0) * (1.0 - alpha);
+                            col += dc * ((1.0 - k) * 1.7 + 0.15) * doppler * a;
+                            alpha += a;
+                        }
+                    }
+                    pos = npos;
+                    if (alpha > 0.98) break;
+                }
+                if (any(isnan(col)) || isnan(alpha)) { col = vec3(0.0); alpha = 0.0; }
+                gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0)); // premultiplied
             }`,
-    });
-    const disk = new THREE.Mesh(new THREE.RingGeometry(R * 1.5, R * 4.6, 160, 4), diskMat(false));
-    disk.rotation.x = -Math.PI / 2 + 0.22;
-    bh.add(disk);
-    const billboard = new THREE.Group(); // faces the camera every frame
-    bh.add(billboard);
-    billboard.add(new THREE.Mesh(new THREE.RingGeometry(R * 1.05, R * 2.1, 160, 2), diskMat(true)));
-    billboard.add(new THREE.Mesh(new THREE.RingGeometry(R * 0.99, R * 1.05, 160),
-        new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.05, 0.6), side: THREE.DoubleSide, ...additive })));
-    bh.add(makeGlow(R * 9, 0xff7a2e, 0.14));
-    const bhLabel = makeLabel('Black Hole', '#fdba74');
-    bhLabel.position.set(0, R * 2.6, 0);
-    bh.add(bhLabel);
-    bodies.push({ id: 'blackhole', label: 'Black Hole', kind: 'phenomenon', css: '#fdba74', obj: bh, spin: horizon, r: R,
-        landR: 130, labelEl: bhLabel.element, labelY: R * 2.6, noCollide: true });
+    })));
+    const blackHole = new THREE.Mesh(new THREE.PlaneGeometry(BLACK_HOLE.size, BLACK_HOLE.size), new THREE.ShaderMaterial({
+        uniforms: { map: { value: bhTarget.texture } },
+        transparent: true, depthWrite: false, fog: false,
+        blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+        vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `uniform sampler2D map; varying vec2 vUv;
+            void main() { vec2 e = abs(vUv - 0.5) * 2.0; float fade = 1.0 - smoothstep(0.82, 1.0, max(e.x, e.y));
+                gl_FragColor = texture2D(map, vUv) * fade; }`,
+    }));
+    blackHole.position.set(...BLACK_HOLE.pos);
+    blackHole.renderOrder = -1;
+    scene.add(blackHole);
+    function renderBlackHole() {
+        renderer.setRenderTarget(bhTarget);
+        renderer.render(bhScene, bhCam);
+        renderer.setRenderTarget(null);
+    }
+    renderBlackHole();
 
     // =================================================================
     // PULSAR — spinning neutron star with two sweeping beams
@@ -872,7 +885,6 @@ async function start() {
     // FLIGHT, LANDING, HUD
     // =================================================================
     const state = { yaw: 0, speed: 0, roll: 0, pitch: 0, landed: null, near: null };
-    const drift = new THREE.Vector3();
     const MAX = 55, BOOST_MAX = 110;
     const keys = {};
     const forwardVec = new THREE.Vector3(0, 0, -1);
@@ -881,7 +893,6 @@ async function start() {
     function openPanel(body) {
         state.landed = body;
         state.speed = 0;
-        drift.set(0, 0, 0);
         panel.style.setProperty('--accent', body.css);
         if (body.kind === 'moon') {
             const p = body.project;
@@ -937,7 +948,6 @@ async function start() {
         ship.position.copy(pos);
         state.yaw = yaw;
         state.speed = 0;
-        drift.set(0, 0, 0);
         for (let i = 0; i < TRAIL; i++) trailLife[i] = 0;
         camera.position.copy(pos).add(new THREE.Vector3(0, 6, 18).applyAxisAngle(THREE.Object3D.DEFAULT_UP, yaw));
     }
@@ -955,15 +965,10 @@ async function start() {
         mctx.textAlign = 'center';
         bodies.forEach(b => {
             const [x, y] = toMap(b.obj.position);
-            if (b.id === 'blackhole') {
-                mctx.fillStyle = '#000'; mctx.strokeStyle = '#fdba74'; mctx.lineWidth = 2;
-                mctx.beginPath(); mctx.arc(x, y, 8, 0, Math.PI * 2); mctx.fill(); mctx.stroke();
-            } else {
-                mctx.fillStyle = b.css;
-                mctx.globalAlpha = b === state.near ? 1 : 0.85;
-                mctx.beginPath(); mctx.arc(x, y, b.kind === 'moon' ? 2.5 : b.kind === 'phenomenon' ? 4 : 4 + b.r * 0.3, 0, Math.PI * 2); mctx.fill();
-                mctx.globalAlpha = 1;
-            }
+            mctx.fillStyle = b.css;
+            mctx.globalAlpha = b === state.near ? 1 : 0.85;
+            mctx.beginPath(); mctx.arc(x, y, b.kind === 'moon' ? 2.5 : b.kind === 'phenomenon' ? 4 : 4 + b.r * 0.3, 0, Math.PI * 2); mctx.fill();
+            mctx.globalAlpha = 1;
             if (b.kind === 'planet') {
                 mctx.font = '600 15px Inter, sans-serif';
                 mctx.fillStyle = 'rgba(255,255,255,0.8)';
@@ -997,8 +1002,7 @@ async function start() {
     const labelPos = new THREE.Vector3(), rayDir = new THREE.Vector3();
     const raycaster = new THREE.Raycaster();
     const occluders = bodies.map(b => b.spin);
-    const bhPos = V3(BLACK_HOLE.pos);
-    let edgeWarned = false, gravityWarned = false, wormholeHinted = false, portalCooldown = 0, frameCount = 0;
+    let edgeWarned = false, wormholeHinted = false, portalCooldown = 0, frameCount = 0;
     camera.position.set(0, 6, 18);
 
     // Auto-quality: if the frame rate stays low, render at a lower resolution
@@ -1038,7 +1042,8 @@ async function start() {
                 c.z + Math.sin(m.orbit.angle) * m.orbit.radius);
         });
         spinner.rotation.y += dt * 2.2;
-        billboard.quaternion.copy(camera.quaternion);
+        blackHole.quaternion.copy(camera.quaternion);
+        if (frameCount % 2 === 0) renderBlackHole(); // half rate is plenty for a slow swirl
         portals.forEach(p => p.face.quaternion.copy(camera.quaternion));
         belt.rotation.y += dt * 0.004;
         comets.forEach(c => {
@@ -1091,24 +1096,6 @@ async function start() {
         forwardVec.set(-Math.sin(state.yaw), 0, -Math.cos(state.yaw));
         ship.position.addScaledVector(forwardVec, state.speed * dt);
 
-        // Black hole gravity
-        const dBH = ship.position.distanceTo(bhPos);
-        let danger = 0;
-        if (dBH < BLACK_HOLE.gravity && !state.landed) {
-            danger = 1 - dBH / BLACK_HOLE.gravity;
-            drift.addScaledVector(tmp.copy(bhPos).sub(ship.position).normalize(), 95 * danger * danger * dt);
-            if (!gravityWarned) { showToast('⚠ <b>Gravity well detected.</b> Hold <b>Shift + W</b> to break free.'); gravityWarned = true; }
-        } else if (dBH > BLACK_HOLE.gravity + 40) {
-            gravityWarned = false;
-        }
-        drift.multiplyScalar(Math.pow(0.35, dt));
-        ship.position.add(tmp.copy(drift).multiplyScalar(dt));
-        $('danger').style.opacity = (danger * danger * 1.4).toFixed(3);
-        if (dBH < BLACK_HOLE.kill) {
-            flash();
-            teleport(new THREE.Vector3(), 0);
-            showToast('<b>Spaghettified!</b> The black hole got you. Respawned at the start, Captain.', 6000);
-        }
         ship.position.y = THREE.MathUtils.lerp(ship.position.y, Math.sin(t * 1.3) * 0.4, Math.min(1, dt * 2));
 
         // Wormholes
@@ -1175,7 +1162,6 @@ async function start() {
         camOffset.set(0, 3.6, 17).applyAxisAngle(THREE.Object3D.DEFAULT_UP, state.yaw);
         tmp.copy(ship.position).add(camOffset);
         camera.position.lerp(tmp, 1 - Math.pow(0.0015, dt));
-        if (danger > 0.3) camera.position.add(tmp.set(Math.random() - 0.5, Math.random() - 0.5, 0).multiplyScalar((danger - 0.3) * 1.2));
         lookTarget.copy(ship.position).addScaledVector(forwardVec, 14);
         lookTarget.y += 1.6;
         camera.lookAt(lookTarget);
