@@ -491,11 +491,6 @@
             padding: 0.3rem 0.8rem; border-radius: 50px;
             border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.05);
         }
-        .bento-dot {
-            width: 10px; height: 10px; border-radius: 50%; background: #4ade80;
-            box-shadow: 0 0 10px #4ade80; animation: bento-pulse 2s ease-in-out infinite;
-        }
-        @keyframes bento-pulse { 50% { opacity: 0.35; } }
         @media (max-width: 1024px) {
             .bento { grid-template-columns: repeat(2, 1fr); }
         }
@@ -1513,7 +1508,7 @@
             <span class="line typed-line">&amp; <span id="typed-text"></span></span>
         </h1>
         <p class="hero-desc">
-            4th-year CSE student at <strong>United International University (UIU)</strong>, <strong>CGPA 3.80</strong>. I build apps, organize teams and events, and like seeing an idea through to the finish. I'm open to <strong>opportunities</strong> to learn and contribute.
+            4th-year CSE student at <strong>United International University (UIU)</strong>. I've built <strong>8 apps</strong> on my own, coordinated university teams, and helped run an international robotics olympiad in Dhaka.
         </p>
         <div class="hero-btns">
             <a href="#projects" class="btn">
@@ -1561,12 +1556,12 @@
 ==================================== -->
 <section id="about">
     <div class="section-label reveal">About Me</div>
-    <h2 class="section-title reveal">Curious builder,<br>ready to learn.</h2>
+    <h2 class="section-title reveal">Hi, I'm Nahian.</h2>
     <div class="bento">
         <div class="bento-tile bento-intro reveal from-scale">
             <div>
-                <div class="bento-quote">I build apps and keep teams moving.</div>
-                <p class="bento-sub">4th-year CSE student at UIU, graduating 2027.</p>
+                <div class="bento-quote">Builder first, organizer close behind.</div>
+                <p class="bento-sub">I write the code, and I also like keeping the people and plans around it on track.</p>
             </div>
             <div>
                 <a href="cv.pdf" download="Syed_Nahian_Siam_CV.pdf" class="btn" style="display:inline-flex;">
@@ -1576,17 +1571,17 @@
             </div>
         </div>
         <div class="bento-tile reveal from-scale" style="transition-delay:0.05s;">
-            <div class="bento-big">3.80</div>
-            <div class="bento-label">CGPA at UIU</div>
+            <div class="bento-big">2027</div>
+            <div class="bento-label">B.Sc. CSE graduation, UIU</div>
         </div>
         <div class="bento-tile reveal from-scale" style="transition-delay:0.1s;">
-            <div class="bento-dot" aria-hidden="true"></div>
-            <div><div class="bento-title">Open to work</div><div class="bento-label">Roles &amp; opportunities</div></div>
+            <div class="bento-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></div>
+            <div><div class="bento-title">Based in Dhaka</div><div class="bento-label">Bangladesh (GMT+6)</div></div>
         </div>
         <div class="bento-tile reveal from-scale" style="transition-delay:0.15s; grid-column: span 2;">
             <div class="bento-title">Outside class</div>
             <div class="bento-tags">
-                <span>Gamer</span><span>Tutor</span><span>Tech Explorer</span><span>Problem Solver</span>
+                <span>Gamer</span><span>Tutor</span><span>Tech Explorer</span>
             </div>
         </div>
     </div>
@@ -1636,7 +1631,7 @@
     <div style="margin-bottom:2.5rem; max-width:680px;">
         <h2 class="section-title reveal">Skills</h2>
         <p class="section-desc reveal" style="margin-top:0.8rem;">
-            How I work, and the tools I use.
+            The tools I use, and what I bring to a team.
         </p>
     </div>
     <div class="reveal from-scale">
@@ -2144,16 +2139,16 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label for="fname">First Name</label>
-                        <input type="text" id="fname" required placeholder="John">
+                        <input type="text" id="fname" required placeholder="First name">
                     </div>
                     <div class="form-group">
                         <label for="lname">Last Name</label>
-                        <input type="text" id="lname" required placeholder="Doe">
+                        <input type="text" id="lname" required placeholder="Last name">
                     </div>
                 </div>
                 <div class="form-group">
                     <label for="cemail">Email Address</label>
-                    <input type="email" id="cemail" required placeholder="john@example.com">
+                    <input type="email" id="cemail" required placeholder="you@example.com">
                 </div>
                 <div class="form-group">
                     <label for="subject">Reason for Reaching Out</label>
@@ -2167,7 +2162,7 @@
                 </div>
                 <div class="form-group">
                     <label for="cmessage">Your Message</label>
-                    <textarea id="cmessage" required placeholder="Tell me about the role or opportunity..."></textarea>
+                    <textarea id="cmessage" required placeholder="Tell me about the role, team or idea..."></textarea>
                 </div>
                 <!-- Spam trap: hidden from people, bots tend to tick it -->
                 <input type="checkbox" id="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;">
@@ -2326,7 +2321,7 @@
     // ===== TYPED TEXT (Optimized timeout, zero idle CPU load) =====
     const typedEl = document.getElementById('typed-text');
     if (typedEl) {
-        const words = ['CSE Student @ UIU', 'App Builder', 'Team Coordinator', 'Problem Solver', 'Open to Opportunities'];
+        const words = ['CSE Student @ UIU', 'App Builder', 'Team Coordinator'];
         let wordIdx = 0, charIdx = 0, deleting = false;
         const TYPE_SPEED = 110, DELETE_SPEED = 60, PAUSE = 1800;
         function typeStep() {
