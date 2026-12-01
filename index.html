@@ -485,6 +485,12 @@
         .bento-title { font-weight: 700; color: #FFFFFF; font-size: 1rem; }
         .bento-label { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; }
         .bento-icon { color: #FFFFFF; display: flex; }
+        .bento-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        .bento-tags span {
+            font-size: 0.8rem; font-weight: 600; color: #E2E8F0;
+            padding: 0.3rem 0.8rem; border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.05);
+        }
         .bento-dot {
             width: 10px; height: 10px; border-radius: 50%; background: #4ade80;
             box-shadow: 0 0 10px #4ade80; animation: bento-pulse 2s ease-in-out infinite;
@@ -508,15 +514,10 @@
             content: ''; position: absolute; left: 5px; top: 0.4rem; bottom: 0.4rem;
             width: 1px; background: rgba(255, 255, 255, 0.3);
         }
-        .timeline-item {
-            position: relative; margin-bottom: 1.4rem;
-            background: #000000; border: 1px solid rgba(255, 255, 255, 0.45);
-            border-radius: 16px; padding: 1.3rem 1.5rem;
-            box-shadow: 0 0 10px rgba(255, 255, 255, 0.15), 0 12px 30px #000000;
-        }
+        .timeline-item { position: relative; margin-bottom: 2.2rem; }
         .timeline-item:last-child { margin-bottom: 0; }
         .timeline-item::before {
-            content: ''; position: absolute; left: calc(-2rem + 1px); top: 1.6rem;
+            content: ''; position: absolute; left: calc(-2rem + 1px); top: 0.5rem;
             width: 9px; height: 9px; border-radius: 50%;
             background: #FFFFFF; box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
         }
@@ -1115,15 +1116,7 @@
         }
         .contact-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 5rem; margin-top: 3rem; align-items: start; }
         .contact-info { display: flex; flex-direction: column; gap: 2rem; }
-        .contact-item {
-            display: flex; align-items: flex-start; gap: 1.2rem;
-            background: #000000 !important;
-            border: 1px solid rgba(255, 255, 255, 0.5);
-            border-radius: var(--card-radius); padding: 1.5rem;
-            box-shadow: 0 0 12px rgba(255, 255, 255, 0.20), 0 20px 45px #000000;
-            transition: all 0.3s var(--transition);
-        }
-        .contact-item:hover { transform: translateX(6px); border-color: #FFFFFF; box-shadow: 0 0 24px rgba(255, 255, 255, 0.45); }
+        .contact-item { display: flex; align-items: center; gap: 1.2rem; }
         .contact-item-icon {
             width: 48px; height: 48px; border-radius: 14px;
             background: #000000 !important;
@@ -1573,7 +1566,7 @@
         <div class="bento-tile bento-intro reveal from-scale">
             <div>
                 <div class="bento-quote">I build apps and keep teams moving.</div>
-                <p class="bento-sub">4th-year CSE student at UIU, turning ideas into finished things.</p>
+                <p class="bento-sub">4th-year CSE student at UIU, graduating 2027.</p>
             </div>
             <div>
                 <a href="cv.pdf" download="Syed_Nahian_Siam_CV.pdf" class="btn" style="display:inline-flex;">
@@ -1590,25 +1583,11 @@
             <div class="bento-dot" aria-hidden="true"></div>
             <div><div class="bento-title">Open to work</div><div class="bento-label">Roles &amp; opportunities</div></div>
         </div>
-        <div class="bento-tile reveal from-scale" style="transition-delay:0.2s;">
-            <div class="bento-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg></div>
-            <div><div class="bento-title">B.Sc. CSE, UIU</div><div class="bento-label">4th year · graduating 2027</div></div>
-        </div>
-        <div class="bento-tile reveal from-scale" style="transition-delay:0.25s;">
-            <div class="bento-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="5"></rect><line x1="7" y1="10" x2="7" y2="14"></line><line x1="5" y1="12" x2="9" y2="12"></line><circle cx="16" cy="11" r="0.5"></circle><circle cx="18" cy="13" r="0.5"></circle></svg></div>
-            <div><div class="bento-title">Gamer</div><div class="bento-label">Strategy &amp; story games</div></div>
-        </div>
-        <div class="bento-tile reveal from-scale" style="transition-delay:0.3s;">
-            <div class="bento-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></div>
-            <div><div class="bento-title">Tutor</div><div class="bento-label">English &amp; ICT since 2024</div></div>
-        </div>
-        <div class="bento-tile reveal from-scale" style="transition-delay:0.35s;">
-            <div class="bento-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path></svg></div>
-            <div><div class="bento-title">Tech Explorer</div><div class="bento-label">New tools &amp; AI models</div></div>
-        </div>
-        <div class="bento-tile reveal from-scale" style="transition-delay:0.4s; grid-column: span 2;">
-            <div class="bento-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg></div>
-            <div><div class="bento-title">Problem Solver</div><div class="bento-label">Messy problems, simple steps</div></div>
+        <div class="bento-tile reveal from-scale" style="transition-delay:0.15s; grid-column: span 2;">
+            <div class="bento-title">Outside class</div>
+            <div class="bento-tags">
+                <span>Gamer</span><span>Tutor</span><span>Tech Explorer</span><span>Problem Solver</span>
+            </div>
         </div>
     </div>
 </section>
