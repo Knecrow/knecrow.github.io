@@ -439,7 +439,7 @@ async function start() {
     // FLOWER FIELD — one patch of flowers that wraps around you as you walk,
     // so the meadow feels endless without drawing millions of flowers
     // =================================================================
-    const PATCH = 140, FLOWERS = 75000;
+    const PATCH = 140, FLOWERS = 65000;
     const player = new THREE.Vector3();
     const flowerMat = new THREE.ShaderMaterial({
         uniforms: { time: uTime, player: { value: player }, patchSize: { value: PATCH }, lightDir: { value: bhDir },
@@ -452,16 +452,16 @@ async function start() {
                 vec2 rel = mod(aOffset - player.xz + patchSize * 0.5, patchSize) - patchSize * 0.5;
                 vec2 wp = player.xz + rel;
                 float d = length(rel);
-                float s = (0.65 + aRand * 0.7) * smoothstep(patchSize * 0.5, patchSize * 0.4, d);
+                float s = (0.8 + aRand * 0.45) * smoothstep(patchSize * 0.5, patchSize * 0.4, d); // ~1.0–1.5 m: waist-high on the astronaut
                 float c = cos(aRand * 6.2831), sn = sin(aRand * 6.2831);
                 vec3 p = position * s;
                 p.xz = mat2(c, -sn, sn, c) * p.xz;
                 vec3 n = normal; n.xz = mat2(c, -sn, sn, c) * n.xz;
                 float h = position.y;
-                float wind = sin(time * 1.2 + wp.x * 0.12 + wp.y * 0.09 + aRand * 6.0) * 0.12 * h;
+                float wind = sin(time * 1.1 + wp.x * 0.12 + wp.y * 0.09 + aRand * 6.0) * 0.1 * h;
                 p.x += wind; p.z += wind * 0.6;
                 vec2 away = normalize(rel + 1e-4);                         // flowers lean away from the astronaut
-                p.xz += away * max(0.0, 1.8 - d) * 0.5 * h;
+                p.xz += away * max(0.0, 2.2 - d) * 0.45 * h;
                 vec3 world = vec3(wp.x, hills(wp), wp.y) + p;
                 vPart = aPart; vN = n; vGlow = aGlow; vRand = aRand; vH = h;
                 vec4 mv = viewMatrix * vec4(world, 1.0);
@@ -474,7 +474,7 @@ async function start() {
                 vec3 N = normalize(vN);
                 float diff = max(dot(N, lightDir), 0.0) * 0.8 + 0.35;
                 vec3 col;
-                if (vPart < 0.5) col = vec3(0.05, 0.06, 0.06) * diff;                                  // stem
+                if (vPart < 0.5) col = vec3(0.07, 0.05, 0.1) * diff * mix(0.4, 1.0, clamp(vH / 1.2, 0.0, 1.0)); // stem, darker near the ground
                 else if (vGlow > 0.5) col = vec3(1.3, 1.0, 0.55) * (0.8 + 0.4 * vRand);              // rare glowing flower
                 else col = mix(vec3(0.22, 0.12, 0.42), vec3(0.42, 0.26, 0.68), vRand) * diff;         // purple bloom
                 float f = 1.0 - exp(-fogDensity * fogDensity * vDist * vDist);
@@ -482,15 +482,21 @@ async function start() {
             }`,
     });
     {
-        // One flower = thin stem + small faceted bloom, merged into a single shape
-        const stem = new THREE.CylinderGeometry(0.01, 0.015, 0.42, 3, 1, true).translate(0, 0.21, 0).toNonIndexed();
-        const bloom = new THREE.OctahedronGeometry(0.075, 0).scale(1, 0.75, 1).translate(0, 0.44, 0); // already non-indexed
-        const merge = (attr) => { const a = stem.attributes[attr].array, b = bloom.attributes[attr].array; const out = new Float32Array(a.length + b.length); out.set(a); out.set(b, a.length); return out; };
+        // One flower = tall thin stem + a top bloom + a smaller side bloom, merged into a single shape
+        const stem = new THREE.CylinderGeometry(0.012, 0.02, 1.2, 3, 1, true).translate(0, 0.6, 0).toNonIndexed();
+        const bloom = new THREE.OctahedronGeometry(0.09, 0).scale(1, 0.75, 1).translate(0, 1.23, 0); // already non-indexed
+        const bud = new THREE.OctahedronGeometry(0.065, 0).scale(1, 0.75, 1).translate(0.09, 0.95, 0.02);
+        const shapes = [stem, bloom, bud];
+        const merge = (attr) => {
+            const out = new Float32Array(shapes.reduce((n, g) => n + g.attributes[attr].array.length, 0));
+            let o = 0; shapes.forEach(g => { out.set(g.attributes[attr].array, o); o += g.attributes[attr].array.length; });
+            return out;
+        };
         const base = new THREE.InstancedBufferGeometry();
         base.setAttribute('position', new THREE.BufferAttribute(merge('position'), 3));
         base.setAttribute('normal', new THREE.BufferAttribute(merge('normal'), 3));
-        const part = new Float32Array(stem.attributes.position.count + bloom.attributes.position.count);
-        part.fill(1, stem.attributes.position.count);
+        const part = new Float32Array(shapes.reduce((n, g) => n + g.attributes.position.count, 0));
+        part.fill(1, stem.attributes.position.count); // 0 = stem, 1 = bloom
         base.setAttribute('aPart', new THREE.BufferAttribute(part, 1));
         const off = new Float32Array(FLOWERS * 2), rnd = new Float32Array(FLOWERS), glw = new Float32Array(FLOWERS);
         for (let i = 0; i < FLOWERS; i++) {
@@ -566,14 +572,14 @@ async function start() {
         const x = projStone.obj.position.x + Math.cos(a) * LANTERN_RING, z = projStone.obj.position.z + Math.sin(a) * LANTERN_RING;
         const g = new THREE.Group();
         g.position.set(x, hills(x, z), z);
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 1.4, 6), stoneMat);
-        post.position.y = 0.7;
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 2.4, 6), stoneMat); // taller than the flowers
+        post.position.y = 1.2;
         const light = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 10), runeMat);
-        light.position.y = 1.55;
+        light.position.y = 2.55;
         const halo = makeGlow(4.5, 0xffc98a, 0.6);
-        halo.position.y = 1.55;
+        halo.position.y = 2.55;
         const label = makeLabel(proj.name, true);
-        label.position.set(0, 2.3, 0);
+        label.position.set(0, 3.3, 0);
         g.add(post, light, halo, label);
         scene.add(g);
         markers.push({ id: 'lantern-' + i, label: proj.name, kind: 'lantern', project: proj, obj: g, r: 0.4, readR: 3.2, labelEl: label.element, flicker: { halo, seed: Math.random() * 10 } });
