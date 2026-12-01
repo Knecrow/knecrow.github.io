@@ -523,31 +523,6 @@
             background: transparent;
             position: relative;
         }
-        .skills-container { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; margin-top: 3rem; align-items: start; }
-        .skill-bars { display: flex; flex-direction: column; gap: 2rem; }
-        .skill-bar-item label {
-            display: flex; justify-content: space-between; align-items: center;
-            font-weight: 700; font-size: 0.95rem; margin-bottom: 0.6rem;
-        }
-        .skill-bar-item label span { color: var(--text-muted); font-weight: 500; font-size: 0.85rem; }
-        .skill-bar-track {
-            height: 6px; border-radius: 50px;
-            background: rgba(0,0,0,0.08);
-            overflow: hidden;
-        }
-        .skill-bar-fill {
-            height: 100%; border-radius: 50px;
-            background: linear-gradient(90deg, rgba(255, 255, 255, 0.4), #FFFFFF);
-            width: 0%; transition: width 1.4s var(--transition);
-            position: relative;
-        }
-        .skill-bar-fill::after {
-            content: ''; position: absolute;
-            right: 0; top: 50%; transform: translateY(-50%);
-            width: 12px; height: 12px; border-radius: 50%;
-            background: #FFFFFF; box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
-        }
-
         /* Tech Icons Grid */
         /* Column counts divide the 18 skills evenly, so every row is full */
         .tech-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.2rem; }
@@ -568,7 +543,6 @@
         }
         .tech-item .tech-icon { font-size: 2rem; margin-bottom: 0.5rem; }
         .tech-item span { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
-        .skill-bar-track { background: rgba(255, 255, 255, 0.1); }
 
         /* ===================================
            SECTION 4 — PROJECTS
@@ -1380,7 +1354,6 @@
             .hero-stats { justify-content: center; }
             .hero-right { margin-top: 2.5rem; }
             #about { grid-template-columns: 1fr; gap: 3rem; }
-            .skills-container { grid-template-columns: 1fr; gap: 3rem; }
             .tech-grid { grid-template-columns: repeat(3, 1fr); }
             .philosophy-grid { grid-template-columns: 1fr; margin: 2.5rem 0 0; }
             .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
@@ -2390,19 +2363,6 @@
         });
     }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
     revealEls.forEach(el => revealObserver.observe(el));
-
-    // ===== SKILL BARS =====
-    const skillObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.querySelectorAll('.skill-bar-fill').forEach(bar => {
-                    bar.style.width = bar.dataset.width + '%';
-                });
-                skillObserver.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.3 });
-    document.querySelectorAll('.skill-bars').forEach(el => skillObserver.observe(el));
 
     // ===== TYPED TEXT (Optimized timeout, zero idle CPU load) =====
     const typedEl = document.getElementById('typed-text');
