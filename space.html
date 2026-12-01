@@ -61,7 +61,7 @@
             font: 700 0.9rem 'Space Grotesk', sans-serif; letter-spacing: 3px; text-transform: uppercase; pointer-events: none;
             color: rgba(255, 255, 255, 0.85);
         }
-        .hud-controls { position: fixed; left: 1.2rem; bottom: 1.2rem; z-index: 20; display: flex; flex-wrap: wrap; gap: 0.45rem; max-width: 460px; pointer-events: none; }
+        .hud-controls { transition: opacity 1.2s ease; position: fixed; left: 1.2rem; bottom: 1.2rem; z-index: 20; display: flex; flex-wrap: wrap; gap: 0.45rem; max-width: 460px; pointer-events: none; }
         .key {
             font-size: 0.72rem; font-weight: 600; color: #E2E8F0; padding: 0.3rem 0.7rem; border-radius: 50px;
             border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(5, 3, 15, 0.65);
@@ -96,13 +96,12 @@
 
         /* ---------- 3D labels ---------- */
         .label {
-            display: inline-flex; align-items: center; gap: 0.45rem;
-            font: 700 0.85rem 'Space Grotesk', sans-serif; color: #FFFFFF; letter-spacing: 0.5px;
-            padding: 0.3rem 0.85rem; border-radius: 50px; background: rgba(4, 6, 12, 0.7);
-            border: 1px solid rgba(255, 255, 255, 0.22); white-space: nowrap; transition: opacity 0.3s ease;
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            font: 600 0.8rem 'Space Grotesk', sans-serif; color: rgba(255, 255, 255, 0.85); letter-spacing: 0.5px;
+            text-shadow: 0 1px 6px #000000; white-space: nowrap; transition: opacity 0.3s ease;
         }
-        .label::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--c, #FFFFFF); }
-        .label.small { font-size: 0.7rem; padding: 0.2rem 0.6rem; }
+        .label::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--c, #FFFFFF); }
+        .label.small { font-size: 0.68rem; color: rgba(255, 255, 255, 0.7); }
 
         /* ---------- Landing panel ---------- */
         .panel {
@@ -160,7 +159,7 @@
     <div class="hud-speed" aria-hidden="true">Warp<div class="speed-track"><div id="speedFill"></div></div></div>
     <canvas id="minimap" width="372" height="372" aria-hidden="true"></canvas>
     <div id="prompt" class="prompt hidden" aria-live="polite"></div>
-    <div id="toast" class="toast">Welcome aboard, Captain. Each planet is a part of my portfolio.<br>Start with <b>About</b>, straight ahead.</div>
+    <div id="toast" class="toast">Welcome aboard. Fly to a planet and press <b>E</b> to land.</div>
 </div>
 
 <div id="panel" class="panel hidden" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
@@ -268,11 +267,12 @@ const CONTENT = {
 // WORLD LAYOUT (world units; the ship starts at 0,0,0 facing -Z)
 // =====================================================================
 const PLANETS = [
-    { id: 'about',      label: 'About',      type: 1, pos: [-20, 0, -110],  r: 12, css: '#7dd3c0', rim: [0.25, 0.6, 0.55] },
-    { id: 'experience', label: 'Experience', type: 2, pos: [150, 8, -230],  r: 15, css: '#b4b8d4', rim: [0.55, 0.55, 0.7] },
-    { id: 'skills',     label: 'Skills',     type: 3, pos: [-165, -6, -255], r: 14, css: '#7cc4e0', rim: [0.2, 0.55, 0.75] },
-    { id: 'projects',   label: 'Projects',   type: 4, pos: [80, 0, -430],   r: 19, css: '#f0915a', rim: [0.8, 0.3, 0.15] },
-    { id: 'contact',    label: 'Contact',    type: 5, pos: [245, 10, -540], r: 11, css: '#cfe3f0', rim: [0.5, 0.65, 0.8] },
+    // Each planet uses ONE colour (base) for every shade, glow and halo on it
+    { id: 'about',      label: 'About',      type: 1, pos: [-20, 0, -110],  r: 12, css: '#5cb8a8', base: [0.36, 0.72, 0.66] },
+    { id: 'experience', label: 'Experience', type: 2, pos: [150, 8, -230],  r: 15, css: '#9e9ad1', base: [0.62, 0.6, 0.82] },
+    { id: 'skills',     label: 'Skills',     type: 3, pos: [-165, -6, -255], r: 14, css: '#5c99d9', base: [0.36, 0.6, 0.85] },
+    { id: 'projects',   label: 'Projects',   type: 4, pos: [80, 0, -430],   r: 19, css: '#e66b33', base: [0.9, 0.42, 0.2] },
+    { id: 'contact',    label: 'Contact',    type: 5, pos: [245, 10, -540], r: 11, css: '#d1d6e0', base: [0.82, 0.84, 0.88] },
 ];
 // A gargantuan black hole far outside the system: a backdrop you can admire but never reach
 const BLACK_HOLE = { pos: [-450, 760, -3400], size: 3900 };
@@ -455,7 +455,7 @@ async function start() {
     const planetVert = `varying vec3 vN; varying vec3 vP; varying vec3 vW;
         void main() { vP = normalize(position); vN = normalize(mat3(modelMatrix) * normal);
             vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
-    const planetFrag = `uniform float time; uniform vec3 sunPos; uniform vec3 rimColor;
+    const planetFrag = `uniform float time; uniform vec3 sunPos; uniform vec3 base;
         varying vec3 vN; varying vec3 vP; varying vec3 vW; ${NOISE}
         void main() {
             vec3 N = normalize(vN);
@@ -474,53 +474,40 @@ async function start() {
             vec3 albedo = vec3(0.5);
             vec3 emissive = vec3(0.0);
         #if TYPE == 1
-            // Aurora World: dark indigo, faint aurora ribbons that show mostly on the night side
-            albedo = mix(vec3(0.06, 0.06, 0.14), vec3(0.12, 0.11, 0.22), fbm(p * 3.0));
-            float w = fbm(p * 2.0 + vec3(0.0, time * 0.04, time * 0.02));
-            float r1 = sin(p.y * 7.0 + w * 7.0 + time * 0.25);
-            float ribbon = pow(clamp(1.0 - abs(r1), 0.0, 1.0), 6.0) * smoothstep(0.2, 0.6, fbm(p * 3.0 + time * 0.03));
-            vec3 ac = mix(vec3(0.15, 0.75, 0.5), vec3(0.45, 0.35, 0.85), smoothstep(0.4, 0.8, fbm(p * 1.5 + 5.0)));
-            float night = 0.2 + 0.8 * smoothstep(0.25, -0.35, dot(N, L));
-            emissive = ac * ribbon * 0.55 * night;
+            // Aurora World: dark surface with a few soft ribbons on the night side
+            albedo = base * 0.22 * (0.75 + 0.25 * fbm(p * 2.5));
+            float w = fbm(p * 1.5 + vec3(0.0, time * 0.03, 0.0));
+            float ribbon = pow(clamp(1.0 - abs(sin(p.y * 4.0 + w * 4.0 + time * 0.2)), 0.0, 1.0), 10.0);
+            float night = 0.25 + 0.75 * smoothstep(0.25, -0.35, dot(N, L));
+            emissive = base * ribbon * 0.5 * night;
         #elif TYPE == 2
-            // Prism World: smoky crystal; colour only glints where sunlight hits a facet
-            float t = dot(N, V) * 2.0 + dot(N, vec3(0.3, 0.8, 0.5)) * 1.5 + time * 0.05;
-            vec3 pal = 0.5 + 0.5 * cos(6.2831 * (t + vec3(0.0, 0.33, 0.67)));
-            albedo = mix(vec3(0.2, 0.22, 0.28), pal * 0.5, 0.18);
+            // Prism World: clean crystal facets that glint where light hits
+            albedo = base * 0.42;
             vec3 H = normalize(L + V);
-            float spec = pow(max(dot(N, H), 0.0), 50.0);
-            emissive = mix(vec3(1.0), pal, 0.6) * spec * 0.9;
+            emissive = base * pow(max(dot(N, H), 0.0), 40.0) * 0.8;
         #elif TYPE == 3
-            // Circuit World: dark planet with pulsing cyan and gold circuit traces
+            // Circuit World: a few thin traces with a slow pulse
             vec2 uv = vec2(atan(p.z, p.x) / 6.2831 + 0.5, p.y * 0.5 + 0.5);
-            vec2 g = uv * vec2(48.0, 24.0); vec2 cell = floor(g); vec2 f = fract(g);
+            vec2 g = uv * vec2(24.0, 12.0); vec2 cell = floor(g); vec2 f = fract(g);
             float h = hash(vec3(cell, 1.0));
-            float lineH = smoothstep(0.09, 0.0, abs(f.y - 0.5)) * step(0.45, h);
-            float lineV = smoothstep(0.09, 0.0, abs(f.x - 0.5)) * step(h, 0.55);
-            float node = smoothstep(0.2, 0.1, length(f - 0.5)) * step(0.82, h);
-            float mask = max(max(lineH, lineV), node);
-            float pulse = pow(fract(uv.x * 3.0 + uv.y * 2.0 - time * 0.25 + h * 0.3), 12.0);
-            vec3 c = mix(vec3(0.2, 0.75, 0.9), vec3(0.95, 0.75, 0.35), step(0.92, hash(vec3(cell, 7.0))));
-            albedo = vec3(0.06, 0.07, 0.09) + 0.05 * fbm(p * 6.0);
-            emissive = c * mask * (0.1 + pulse * 0.9);
+            float lineH = smoothstep(0.05, 0.0, abs(f.y - 0.5)) * step(0.55, h);
+            float lineV = smoothstep(0.05, 0.0, abs(f.x - 0.5)) * step(h, 0.3);
+            float mask = max(lineH, lineV);
+            float pulse = pow(fract(uv.x * 2.0 + uv.y - time * 0.15 + h * 0.3), 16.0);
+            albedo = base * 0.1;
+            emissive = base * mask * (0.15 + pulse * 0.8);
         #elif TYPE == 4
-            // Plasma Core: deep ember-red with slow, darker swirls and a few hot veins
-            float n = fbm(p * 2.2 + vec3(time * 0.05, -time * 0.035, time * 0.02));
-            float n2 = fbm(p * 4.5 + n * 2.5 - vec3(time * 0.04));
-            vec3 pc = mix(vec3(0.22, 0.03, 0.02), vec3(0.75, 0.22, 0.04), smoothstep(0.4, 0.8, n2));
-            pc += vec3(1.0, 0.65, 0.3) * pow(n2, 5.0) * 0.7;
+            // Plasma Core: one smooth layer of slow ember swirls
+            float n = fbm(p * 1.6 + vec3(time * 0.04, -time * 0.03, time * 0.02));
             albedo = vec3(0.0);
-            emissive = pc * (0.35 + n * 0.6);
+            emissive = base * (0.18 + smoothstep(0.35, 0.8, n) * 0.6);
         #else
-            // Beacon World: pearl surface with a soft sheen and a glowing signal band
-            float pn = fbm(p * 4.0);
-            albedo = vec3(0.52, 0.55, 0.6) * (0.85 + 0.15 * pn);
-            vec3 sheen = 0.5 + 0.5 * cos(6.2831 * (dot(N, V) * 1.2 + vec3(0.0, 0.1, 0.25) + 0.6));
-            albedo = mix(albedo, sheen * 0.6, 0.08);
-            emissive = vec3(0.45, 0.75, 0.95) * smoothstep(0.03, 0.0, abs(p.y)) * (0.35 + 0.2 * sin(time * 2.0));
+            // Beacon World: soft pearl with one faint signal band
+            albedo = base * (0.6 + 0.1 * fbm(p * 3.0));
+            emissive = base * smoothstep(0.025, 0.0, abs(p.y)) * 0.35;
         #endif
             float rim = pow(clamp(1.0 - dot(N, V), 0.0, 1.0), 3.0);
-            vec3 col = albedo * (0.08 + diff * 1.0) + emissive + rimColor * rim * (0.15 + 0.45 * diff);
+            vec3 col = albedo * (0.08 + diff * 1.0) + emissive + base * rim * (0.1 + 0.3 * diff);
             // A single NaN pixel would smear into a black block through the bloom pass
             if (any(isnan(col)) || any(isinf(col))) col = vec3(0.0);
             gl_FragColor = vec4(max(col, 0.0), 1.0);
@@ -533,7 +520,7 @@ async function start() {
                 gl_Position = projectionMatrix * viewMatrix * w; }`,
         fragmentShader: `uniform vec3 color; uniform float power; varying vec3 vN; varying vec3 vW;
             void main() { vec3 V = normalize(cameraPosition - vW); float f = pow(clamp(1.0 - abs(dot(normalize(vN), V)), 0.0, 1.0), power);
-                gl_FragColor = vec4(color * f * 0.7, f); }`,
+                gl_FragColor = vec4(color * f * 0.45, f); }`,
     });
 
     const makeLabel = (text, css, small = false) => {
@@ -549,24 +536,24 @@ async function start() {
     PLANETS.forEach(p => {
         const group = new THREE.Group();
         group.position.set(...p.pos);
-        const geo = p.type === 2 ? new THREE.IcosahedronGeometry(p.r, 2) : new THREE.SphereGeometry(p.r, 72, 48);
+        const geo = p.type === 2 ? new THREE.IcosahedronGeometry(p.r, 1) : new THREE.SphereGeometry(p.r, 72, 48);
         const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({
             defines: { TYPE: p.type },
-            uniforms: { time: uTime, sunPos: { value: sunPos }, rimColor: { value: new THREE.Vector3(...p.rim) } },
+            uniforms: { time: uTime, sunPos: { value: sunPos }, base: { value: new THREE.Vector3(...p.base) } },
             vertexShader: planetVert, fragmentShader: planetFrag,
         }));
         mesh.rotation.z = 0.25;
         group.add(mesh);
-        group.add(new THREE.Mesh(new THREE.SphereGeometry(p.r * 1.16, 64, 32), atmoMat(p.rim)));
+        group.add(new THREE.Mesh(new THREE.SphereGeometry(p.r * 1.07, 64, 32), atmoMat(p.base, 4.0)));
 
         if (p.type === 2) {
             // Floating crystal shards orbiting the Prism World
             const shardGroup = new THREE.Group();
             shardGroup.rotation.set(0.35, 0, 0.15);
             const shards = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 0), new THREE.MeshStandardMaterial({
-                color: 0x9aa3b5, emissive: 0x2a3550, emissiveIntensity: 0.5, metalness: 0.4, roughness: 0.2, flatShading: true }), 70);
+                color: 0x9e9ad1, emissive: 0x2c2950, emissiveIntensity: 0.4, metalness: 0.4, roughness: 0.25, flatShading: true }), 30);
             const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3();
-            for (let i = 0; i < 70; i++) {
+            for (let i = 0; i < 30; i++) {
                 const a = Math.random() * Math.PI * 2, rad = p.r * (1.6 + Math.random() * 0.9);
                 v.set(Math.cos(a) * rad, (Math.random() - 0.5) * 3, Math.sin(a) * rad);
                 q.setFromEuler(new THREE.Euler(Math.random() * 3, Math.random() * 3, Math.random() * 3));
@@ -579,23 +566,23 @@ async function start() {
             animated.push(dt => { shardGroup.rotation.y += dt * 0.12; });
         }
         if (p.type === 4) {
-            group.add(makeGlow(p.r * 4.5, 0xff6a2a, 0.22));
-            const glow = new THREE.PointLight(0xff7a3a, 900, 160, 1.6);
+            group.add(makeGlow(p.r * 4, 0xe66b33, 0.15));
+            const glow = new THREE.PointLight(0xe66b33, 700, 160, 1.6);
             group.add(glow);
         }
         if (p.type === 5) {
             // Signal rings rippling outward from the Beacon World
-            const rings = [0, 1, 2].map(i => {
+            const rings = [0, 1].map(i => {
                 const ring = new THREE.Mesh(new THREE.RingGeometry(0.97, 1.0, 128),
-                    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 0.8, 1.0), side: THREE.DoubleSide, ...additive }));
+                    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.7, 0.72, 0.76), side: THREE.DoubleSide, ...additive }));
                 ring.rotation.x = -Math.PI / 2;
                 group.add(ring);
-                return { ring, phase: i / 3 };
+                return { ring, phase: i / 2 };
             });
             animated.push((dt, t) => rings.forEach(({ ring, phase }) => {
                 const k = (t * 0.3 + phase) % 1;
                 ring.scale.setScalar(p.r * (1.15 + k * 3.2));
-                ring.material.opacity = Math.pow(1 - k, 1.6) * 0.5;
+                ring.material.opacity = Math.pow(1 - k, 2) * 0.35;
             }));
         }
 
@@ -614,7 +601,7 @@ async function start() {
         const color = new THREE.Color(GEMS[i]);
         const mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(2.8, 1), new THREE.MeshStandardMaterial({
             color: color.clone().multiplyScalar(0.6), emissive: color, emissiveIntensity: 0.06, metalness: 0.4, roughness: 0.3, flatShading: true }));
-        group.add(mesh, makeGlow(10, GEMS[i], 0.12));
+        group.add(mesh);
         const label = makeLabel(proj.name, GEMS[i], true);
         label.position.set(0, 4.8, 0);
         group.add(label);
@@ -717,7 +704,7 @@ async function start() {
     tilted.rotation.z = 0.55;
     spinner.add(tilted);
     pulsar.add(spinner);
-    const beamGeo = new THREE.CylinderGeometry(14, 0.4, 340, 24, 1, true);
+    const beamGeo = new THREE.CylinderGeometry(6, 0.3, 340, 16, 1, true);
     beamGeo.translate(0, 170, 0);
     const beamMat = new THREE.ShaderMaterial({
         side: THREE.DoubleSide, ...additive,
@@ -740,12 +727,12 @@ async function start() {
         fragmentShader: `uniform float time; varying vec2 vUv; ${NOISE}
             void main() {
                 vec2 p = vUv * 2.0 - 1.0; float r = length(p); float a = atan(p.y, p.x + 1e-5); // atan(0,0) is undefined
-                float arms = sin(a * 4.0 + r * 12.0 - time * 3.0) * 0.5 + 0.5;
+                float arms = sin(a * 2.0 + r * 8.0 - time * 1.5) * 0.5 + 0.5;
                 float n = fbm(vec3(cos(a + time * 0.5) * 2.0, sin(a + time * 0.5) * 2.0, r * 4.0 - time * 0.6));
                 vec3 c = mix(vec3(0.55, 0.2, 1.0), vec3(0.15, 0.9, 1.0), arms);
                 float edge = smoothstep(1.0, 0.7, r);
                 vec3 col = c * (0.35 + n) * edge * (0.5 + arms) + vec3(1.0, 0.95, 1.0) * smoothstep(0.32, 0.0, r) * 1.6;
-                gl_FragColor = vec4(col * edge * 0.55, edge);
+                gl_FragColor = vec4(col * edge * 0.35, edge);
             }`,
     });
     const portals = WORMHOLES.map(pos => {
@@ -754,7 +741,7 @@ async function start() {
         const face = new THREE.Group();
         face.add(new THREE.Mesh(new THREE.CircleGeometry(13, 96), portalMat));
         face.add(new THREE.Mesh(new THREE.TorusGeometry(13, 0.3, 12, 120), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.7, 0.85, 1.2) })));
-        group.add(face, makeGlow(50, 0x8b7cf6, 0.2));
+        group.add(face);
         const label = makeLabel('Wormhole', '#c4b5fd', true);
         label.position.set(0, 17, 0);
         group.add(label);
@@ -773,7 +760,7 @@ async function start() {
         const head = new THREE.Mesh(new THREE.SphereGeometry(1.8, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 2.3, 2.8) }));
         head.add(makeGlow(26, 0x9fe8ff, 0.9));
         scene.add(head);
-        const N = 90, pos = new Float32Array(N * 3), age = new Float32Array(N);
+        const N = 50, pos = new Float32Array(N * 3), age = new Float32Array(N);
         for (let i = 0; i < N; i++) age[i] = i / N;
         const geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -782,7 +769,7 @@ async function start() {
             uniforms: { dpr: { value: dpr } }, ...additive,
             vertexShader: `attribute float aAge; uniform float dpr; varying float vA;
                 void main() { vA = aAge; vec4 mv = modelViewMatrix * vec4(position, 1.0);
-                    gl_PointSize = mix(26.0, 3.0, aAge) * dpr * (220.0 / -mv.z); gl_Position = projectionMatrix * mv; }`,
+                    gl_PointSize = mix(16.0, 2.0, aAge) * dpr * (220.0 / -mv.z); gl_Position = projectionMatrix * mv; }`,
             fragmentShader: `varying float vA; void main() { float d = length(gl_PointCoord - 0.5);
                 float a = smoothstep(0.5, 0.0, d) * pow(1.0 - vA, 2.0) * 0.6; gl_FragColor = vec4(vec3(0.5, 0.85, 1.2) * a, a); }`,
         }));
@@ -796,7 +783,7 @@ async function start() {
     belt.position.copy(WC);
     scene.add(belt);
     {
-        const COUNT = 900;
+        const COUNT = 450;
         const rocks = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0),
             new THREE.MeshStandardMaterial({ color: 0x6f645e, roughness: 0.95, flatShading: true }), COUNT);
         const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3();
@@ -969,11 +956,6 @@ async function start() {
             mctx.globalAlpha = b === state.near ? 1 : 0.85;
             mctx.beginPath(); mctx.arc(x, y, b.kind === 'moon' ? 2.5 : b.kind === 'phenomenon' ? 4 : 4 + b.r * 0.3, 0, Math.PI * 2); mctx.fill();
             mctx.globalAlpha = 1;
-            if (b.kind === 'planet') {
-                mctx.font = '600 15px Inter, sans-serif';
-                mctx.fillStyle = 'rgba(255,255,255,0.8)';
-                mctx.fillText(b.label, x, y - 12);
-            }
         });
         portals.forEach(p => {
             const [x, y] = toMap(p.group.position);
@@ -1064,7 +1046,7 @@ async function start() {
             shooting.from.randomDirection().multiplyScalar(3000);
             shooting.from.y = Math.abs(shooting.from.y) * 0.6 + 300;
             shooting.dir.randomDirection().cross(shooting.from).normalize();
-            shooting.life = 1; shooting.next = 3 + Math.random() * 5;
+            shooting.life = 1; shooting.next = 8 + Math.random() * 8;
             streak.visible = true;
         }
         if (shooting.life > 0) {
@@ -1154,7 +1136,7 @@ async function start() {
                 }
             }
         });
-        for (let i = 0; i < TRAIL; i++) if (trailLife[i] > 0) trailLife[i] = Math.max(0, trailLife[i] - dt * 1.1);
+        for (let i = 0; i < TRAIL; i++) if (trailLife[i] > 0) trailLife[i] = Math.max(0, trailLife[i] - dt * 1.8);
         trailGeo.attributes.position.needsUpdate = true;
         trailGeo.attributes.aLife.needsUpdate = true;
 
@@ -1211,7 +1193,8 @@ async function start() {
     frame();
     loader.classList.add('fade');
     setTimeout(() => loader.classList.add('hidden'), 900);
-    showToast($('toast').innerHTML, 7000);
+    showToast($('toast').innerHTML, 6000);
+    setTimeout(() => { document.querySelector('.hud-controls').style.opacity = '0.3'; }, 12000);
 }
 </script>
 </body>
