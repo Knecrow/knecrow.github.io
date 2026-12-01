@@ -523,26 +523,29 @@
             background: transparent;
             position: relative;
         }
-        /* Tech Icons Grid */
-        /* 17 skills: the last row is partial at every column count */
-        .tech-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.2rem; }
+        /* Skill pills: same black + white-glow pill style as the hero badges */
+        .tech-grid { display: flex; flex-wrap: wrap; gap: 0.8rem; }
         .tech-item {
+            display: inline-flex; align-items: center; gap: 0.55rem;
             background: #000000 !important;
             border: 1px solid rgba(255, 255, 255, 0.45);
-            border-radius: 14px;
-            padding: 1.5rem 1rem;
-            text-align: center;
-            transition: all 0.35s var(--transition);
-            box-shadow: 0 0 10px rgba(255, 255, 255, 0.18), 0 12px 30px #000000;
+            border-radius: 50px;
+            padding: 0.55rem 1.1rem 0.55rem 0.8rem;
+            transition: all 0.3s var(--transition);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.15), 0 8px 20px #000000;
         }
         .tech-item:hover {
-            transform: translateY(-6px);
-            background: #000000 !important;
+            transform: translateY(-3px);
             border-color: #FFFFFF;
-            box-shadow: 0 0 22px rgba(255, 255, 255, 0.45), 0 20px 45px #000000;
+            box-shadow: 0 0 18px rgba(255, 255, 255, 0.4), 0 12px 28px #000000;
         }
-        .tech-item .tech-icon { font-size: 2rem; margin-bottom: 0.5rem; }
-        .tech-item span { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+        .tech-item .tech-icon { display: flex; }
+        .tech-item .tech-icon svg { width: 20px; height: 20px; }
+        .tech-item span { font-size: 0.85rem; font-weight: 600; color: #FFFFFF; white-space: nowrap; }
+        @media (prefers-reduced-motion: no-preference) {
+            .reveal.visible .tech-item { animation: pill-in 0.5s ease backwards; animation-delay: calc(var(--i) * 45ms); }
+        }
+        @keyframes pill-in { from { opacity: 0; transform: translateY(12px); } }
 
         /* ===================================
            SECTION 4 — PROJECTS
@@ -1354,7 +1357,6 @@
             .hero-stats { justify-content: center; }
             .hero-right { margin-top: 2.5rem; }
             #about { grid-template-columns: 1fr; gap: 3rem; }
-            .tech-grid { grid-template-columns: repeat(3, 1fr); }
             .philosophy-grid { grid-template-columns: 1fr; margin: 2.5rem 0 0; }
             .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
             .project-card.featured { grid-column: auto; display: block; }
@@ -1390,7 +1392,7 @@
             .footer-inner { flex-direction: column; gap: 1.5rem; text-align: center; }
             .footer-links { flex-wrap: wrap; justify-content: center; }
             .hero-stats { gap: 1.5rem; flex-wrap: wrap; margin-top: 2.5rem; }
-            .tech-grid { grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+            .tech-grid { gap: 0.6rem; }
             .philosophy-grid { grid-template-columns: 1fr; }
             .about-info { grid-template-columns: 1fr; }
             .modal-benchmarks-grid { grid-template-columns: 1fr; }
@@ -1443,7 +1445,6 @@
             .hero-btns .btn { width: 100%; justify-content: center; }
             .hero-stats { gap: 1.2rem; }
             .stat-num { font-size: 1.75rem; }
-            .tech-grid { grid-template-columns: repeat(2, 1fr); }
             .badge { font-size: 0.65rem; padding: 0.35rem 0.7rem; }
             .contact-form { padding: 1.6rem 1rem; }
             .project-body { padding: 1rem 1.1rem; }
@@ -2358,6 +2359,7 @@
         });
     }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
     revealEls.forEach(el => revealObserver.observe(el));
+    document.querySelectorAll('.tech-item').forEach((el, i) => el.style.setProperty('--i', i));
 
     // ===== TYPED TEXT (Optimized timeout, zero idle CPU load) =====
     const typedEl = document.getElementById('typed-text');
