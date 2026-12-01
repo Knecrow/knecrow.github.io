@@ -457,64 +457,48 @@
         .badge-icon { margin-right: 6px; }
 
         /* ===================================
-           SECTION 2 — ABOUT
+           SECTION 2 — ABOUT (bento grid)
         ==================================== */
-        #about {
-            background: transparent;
-            display: flex;
-            justify-content: flex-start;
-            position: relative;
+        .bento {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            grid-auto-rows: minmax(130px, auto); gap: 1rem;
+            margin-top: 2.2rem;
         }
-        .about-left {
-            max-width: 780px;
-            width: 100%;
+        .bento-tile {
+            background: #000000; border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 20px; padding: 1.3rem 1.4rem;
+            display: flex; flex-direction: column; justify-content: space-between; gap: 0.8rem;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.15), 0 12px 30px #000000;
+            transition: transform 0.3s var(--transition), border-color 0.3s, box-shadow 0.3s;
         }
-        .about-highlight {
-            background: #000000 !important;
-            border: 1px solid rgba(255, 255, 255, 0.55);
-            border-left: 3px solid #FFFFFF;
-            border-radius: var(--card-radius);
-            padding: 1.6rem 2.2rem;
-            margin-top: 2rem;
-            box-shadow: 0 0 14px rgba(255, 255, 255, 0.22), 0 25px 60px #000000;
-            transition: all 0.35s var(--transition);
+        .bento-tile:hover {
+            transform: translateY(-4px); border-color: #FFFFFF;
+            box-shadow: 0 0 22px rgba(255, 255, 255, 0.4), 0 16px 36px #000000;
         }
-        .about-highlight:hover {
-            border-color: #FFFFFF;
-            box-shadow: 0 0 28px rgba(255, 255, 255, 0.45), 0 30px 70px #000000;
+        .bento-intro { grid-column: span 2; grid-row: span 2; padding: 1.8rem; }
+        .bento-quote {
+            font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #FFFFFF;
+            font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.2;
         }
-        .about-highlight p { font-size: 1.05rem; color: #CBD5E1; font-style: italic; line-height: 1.8; }
-        .about-info { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2.5rem; }
-        .about-info-row { display: flex; align-items: center; gap: 1rem; }
-        .about-info-icon {
-            width: 44px; height: 44px; border-radius: 14px;
-            background: #000000 !important;
-            border: 1px solid rgba(255, 255, 255, 0.45);
-            display: flex; align-items: center; justify-content: center;
-            color: #FFFFFF; flex-shrink: 0;
-            box-shadow: 0 0 12px rgba(255, 255, 255, 0.18), 0 8px 20px #000000;
+        .bento-sub { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; margin-top: 0.8rem; }
+        .bento-big { font-family: 'Space Grotesk', sans-serif; font-size: 2.4rem; font-weight: 800; color: #FFFFFF; line-height: 1; }
+        .bento-title { font-weight: 700; color: #FFFFFF; font-size: 1rem; }
+        .bento-label { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; }
+        .bento-icon { color: #FFFFFF; display: flex; }
+        .bento-dot {
+            width: 10px; height: 10px; border-radius: 50%; background: #4ade80;
+            box-shadow: 0 0 10px #4ade80; animation: bento-pulse 2s ease-in-out infinite;
         }
-        .about-info-text strong { display: block; font-weight: 700; color: #FFFFFF; font-size: 0.95rem; }
-        .about-info-text span { font-size: 0.85rem; color: var(--text-muted); }
-
-        /* Timeline (Experience) */
-        .timeline { position: relative; padding-left: 2rem; }
-        .timeline::before {
-            content: ''; position: absolute; left: 6px; top: 0; bottom: 0;
-            width: 2px; background: linear-gradient(to bottom, #FFFFFF, transparent);
+        @keyframes bento-pulse { 50% { opacity: 0.35; } }
+        @media (max-width: 1024px) {
+            .bento { grid-template-columns: repeat(2, 1fr); }
         }
-        .timeline-item { position: relative; padding-bottom: 2.5rem; }
-        .timeline-item::before {
-            content: ''; position: absolute;
-            left: -1.75rem; top: 6px;
-            width: 12px; height: 12px; border-radius: 50%;
-            background: #FFFFFF; border: 2px solid #000000;
-            box-shadow: 0 0 8px #FFFFFF;
+        @media (max-width: 480px) {
+            .bento { gap: 0.7rem; grid-auto-rows: minmax(115px, auto); }
+            .bento-tile { padding: 1rem; border-radius: 16px; }
+            .bento-intro { padding: 1.3rem; }
+            .bento-big { font-size: 2rem; }
         }
-        .timeline-date { font-size: 0.85rem; font-weight: 700; color: #FFFFFF; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.3rem; }
-        .timeline-title { font-size: 1.05rem; font-weight: 700; color: var(--text); }
-        .timeline-company { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 0.5rem; }
-        .timeline-desc { font-size: 0.95rem; color: var(--text-muted); line-height: 1.7; }
 
         /* ===================================
            EXPERIENCE TIMELINE
@@ -1031,12 +1015,11 @@
         /* ===================================
            SECTION 5 — SERVICES
         ==================================== */
-        #services, #beyond {
+        #services {
             background: transparent;
             position: relative;
         }
         .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
-        #beyond .services-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
         .service-card {
             background: #000000 !important;
             border: 1px solid rgba(255, 255, 255, 0.55);
@@ -1387,7 +1370,6 @@
             .hero-btns { justify-content: center; }
             .hero-stats { justify-content: center; }
             .hero-right { margin-top: 2.5rem; }
-            #about { grid-template-columns: 1fr; gap: 3rem; }
             .philosophy-grid { grid-template-columns: 1fr; margin: 2.5rem 0 0; }
             .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
             .project-card.featured { grid-column: auto; display: block; }
@@ -1425,7 +1407,6 @@
             .hero-stats { gap: 1.5rem; flex-wrap: wrap; margin-top: 2.5rem; }
             .tech-grid { gap: 0.6rem; }
             .philosophy-grid { grid-template-columns: 1fr; }
-            .about-info { grid-template-columns: 1fr; }
             .modal-benchmarks-grid { grid-template-columns: 1fr; }
 
             /* Fluid Testimonials on Mobile */
@@ -1621,38 +1602,54 @@
      ABOUT SECTION
 ==================================== -->
 <section id="about">
-    <div class="about-left reveal from-left">
-        <div class="section-label">About Me</div>
-        <h2 class="section-title">Curious builder,<br>ready to learn.</h2>
-        <p class="section-desc">
-            I like turning ideas into finished things, whether it's an app I built with AI tools, a university team I helped coordinate, or a robotics olympiad schedule I helped keep on time. Each one taught me how work goes from idea to delivery, and I want to keep learning that next to experienced people.
-        </p>
-        <div class="about-info" style="margin-top:2.5rem;">
-            <div class="about-info-row">
-                <div class="about-info-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
-                </div>
-                <div class="about-info-text">
-                    <strong>Education</strong>
-                    <span>B.Sc. in CSE (4th Year), UIU &bull; CGPA 3.80 / 4.00</span>
-                </div>
+    <div class="section-label reveal">About Me</div>
+    <h2 class="section-title reveal">Curious builder,<br>ready to learn.</h2>
+    <div class="bento">
+        <div class="bento-tile bento-intro reveal from-scale">
+            <div>
+                <div class="bento-quote">I build apps and keep teams moving.</div>
+                <p class="bento-sub">4th-year CSE student at UIU, turning ideas into finished things.</p>
             </div>
-            <div class="about-info-row">
-                <div class="about-info-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
-                </div>
-                <div class="about-info-text">
-                    <strong>Focus</strong>
-                    <span>Building Apps &bull; Coordinating Teams &bull; <span style="color:#4ade80;font-weight:600;">Open to Opportunities</span></span>
-                </div>
+            <div>
+                <a href="cv.pdf" download="Syed_Nahian_Siam_CV.pdf" class="btn" style="display:inline-flex;">
+                    <span>Download CV</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                </a>
             </div>
         </div>
-        <div style="margin-top:2rem;">
-            <a href="cv.pdf" download="Syed_Nahian_Siam_CV.pdf" class="btn" style="display:inline-flex;">
-                <span>Download CV</span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-            </a>
+        <div class="bento-tile reveal from-scale" style="transition-delay:0.05s;">
+            <div class="bento-big">3.80</div>
+            <div class="bento-label">CGPA at UIU</div>
         </div>
+        <div class="bento-tile reveal from-scale" style="transition-delay:0.1s;">
+            <div class="bento-dot" aria-hidden="true"></div>
+            <div><div class="bento-title">Open to work</div><div class="bento-label">Roles &amp; opportunities</div></div>
+        </div>
+        <div class="bento-tile reveal from-scale" style="transition-delay:0.15s;">
+            <div class="bento-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></div>
+            <div><div class="bento-big" id="dhakaTime" style="font-size:1.6rem;">--:--</div><div class="bento-label">Dhaka, local time</div></div>
+        </div>
+        <div class="bento-tile reveal from-scale" style="transition-delay:0.2s;">
+            <div class="bento-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg></div>
+            <div><div class="bento-title">B.Sc. CSE, UIU</div><div class="bento-label">4th year · graduating 2027</div></div>
+        </div>
+        <div class="bento-tile reveal from-scale" style="transition-delay:0.25s;">
+            <div class="bento-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="5"></rect><line x1="7" y1="10" x2="7" y2="14"></line><line x1="5" y1="12" x2="9" y2="12"></line><circle cx="16" cy="11" r="0.5"></circle><circle cx="18" cy="13" r="0.5"></circle></svg></div>
+            <div><div class="bento-title">Gamer</div><div class="bento-label">Strategy &amp; story games</div></div>
+        </div>
+        <div class="bento-tile reveal from-scale" style="transition-delay:0.3s;">
+            <div class="bento-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></div>
+            <div><div class="bento-title">Tutor</div><div class="bento-label">English &amp; ICT since 2024</div></div>
+        </div>
+        <div class="bento-tile reveal from-scale" style="transition-delay:0.35s;">
+            <div class="bento-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path></svg></div>
+            <div><div class="bento-title">Tech Explorer</div><div class="bento-label">New tools &amp; AI models</div></div>
+        </div>
+        <div class="bento-tile reveal from-scale" style="transition-delay:0.4s;">
+            <div class="bento-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg></div>
+            <div><div class="bento-title">Problem Solver</div><div class="bento-label">Messy problems, simple steps</div></div>
+        </div>
+    </div>
 </section>
 
 <!-- ===================================
@@ -2158,44 +2155,6 @@
 
 
 <!-- ===================================
-     BEYOND CODE SECTION
-==================================== -->
-<section id="beyond">
-    <div style="max-width:680px; margin-bottom:2.2rem;">
-        <div class="section-label reveal">Beyond Code</div>
-        <h2 class="section-title reveal">A Bit More<br>About Me</h2>
-        <p class="section-desc reveal" style="margin-top:0.8rem;">Tech is my main thing, but it's not the only thing:</p>
-    </div>
-    <div class="services-grid">
-        <div class="service-card reveal from-scale" style="transition-delay:0.0s;">
-            <div class="service-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="5"></rect><line x1="7" y1="10" x2="7" y2="14"></line><line x1="5" y1="12" x2="9" y2="12"></line><circle cx="16" cy="11" r="0.5"></circle><circle cx="18" cy="13" r="0.5"></circle></svg></div>
-            <div class="service-title">Gamer</div>
-            <div class="service-desc">Strategy and story games taught me to think a few moves ahead and stay patient with hard problems.</div>
-        </div>
-        <div class="service-card reveal from-scale" style="transition-delay:0.1s;">
-            <div class="service-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg></div>
-            <div class="service-title">Tech Explorer</div>
-            <div class="service-desc">I love trying new tools, gadgets and AI models, and figuring out how they work.</div>
-        </div>
-        <div class="service-card reveal from-scale" style="transition-delay:0.2s;">
-            <div class="service-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></div>
-            <div class="service-title">Tutor</div>
-            <div class="service-desc">I've taught HSC English and ICT since 2024, and explaining things simply has made me a better communicator.</div>
-        </div>
-        <div class="service-card reveal from-scale" style="transition-delay:0.3s;">
-            <div class="service-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg></div>
-            <div class="service-title">Problem Solver</div>
-            <div class="service-desc">I enjoy breaking a messy problem into small, simple steps until it makes sense.</div>
-        </div>
-        <div class="service-card reveal from-scale" style="transition-delay:0.4s;">
-            <div class="service-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></div>
-            <div class="service-title">Team Player</div>
-            <div class="service-desc">I like working with others, sharing ideas, and helping the team get things done together.</div>
-        </div>
-    </div>
-</section>
-
-<!-- ===================================
      CONTACT SECTION
 ==================================== -->
 <section id="contact">
@@ -2431,6 +2390,12 @@
     }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
     revealEls.forEach(el => revealObserver.observe(el));
     document.querySelectorAll('.tech-item').forEach((el, i) => el.style.setProperty('--i', i));
+    const dhakaTime = document.getElementById('dhakaTime');
+    if (dhakaTime) {
+        const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit' });
+        const tick = () => { dhakaTime.textContent = fmt.format(new Date()); };
+        tick(); setInterval(tick, 30000);
+    }
 
     // ===== TYPED TEXT (Optimized timeout, zero idle CPU load) =====
     const typedEl = document.getElementById('typed-text');
