@@ -1590,10 +1590,6 @@
             <div class="bento-dot" aria-hidden="true"></div>
             <div><div class="bento-title">Open to work</div><div class="bento-label">Roles &amp; opportunities</div></div>
         </div>
-        <div class="bento-tile reveal from-scale" style="transition-delay:0.15s;">
-            <div class="bento-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></div>
-            <div><div class="bento-big" id="dhakaTime" style="font-size:1.6rem;">--:--</div><div class="bento-label">Dhaka, local time</div></div>
-        </div>
         <div class="bento-tile reveal from-scale" style="transition-delay:0.2s;">
             <div class="bento-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg></div>
             <div><div class="bento-title">B.Sc. CSE, UIU</div><div class="bento-label">4th year · graduating 2027</div></div>
@@ -1610,7 +1606,7 @@
             <div class="bento-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path></svg></div>
             <div><div class="bento-title">Tech Explorer</div><div class="bento-label">New tools &amp; AI models</div></div>
         </div>
-        <div class="bento-tile reveal from-scale" style="transition-delay:0.4s;">
+        <div class="bento-tile reveal from-scale" style="transition-delay:0.4s; grid-column: span 2;">
             <div class="bento-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg></div>
             <div><div class="bento-title">Problem Solver</div><div class="bento-label">Messy problems, simple steps</div></div>
         </div>
@@ -2347,12 +2343,6 @@
         card.addEventListener('click', () => { if (!matchMedia('(hover: hover)').matches) flip(); });
         card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
     });
-    const dhakaTime = document.getElementById('dhakaTime');
-    if (dhakaTime) {
-        const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit' });
-        const tick = () => { dhakaTime.textContent = fmt.format(new Date()); };
-        tick(); setInterval(tick, 30000);
-    }
 
     // ===== TYPED TEXT (Optimized timeout, zero idle CPU load) =====
     const typedEl = document.getElementById('typed-text');
