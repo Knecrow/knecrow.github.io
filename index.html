@@ -798,6 +798,20 @@
             text-overflow: ellipsis;
             min-height: 2.38rem;
         }
+        /* Mouse devices: description hides and slides up over the preview on hover (touch keeps it inline) */
+        @media (hover: hover) {
+            .project-desc {
+                position: absolute; top: 0; left: 0; right: 0; z-index: 3;
+                height: 125px; min-height: 0; margin: 0; padding: 1rem 1.25rem;
+                display: flex; align-items: center;
+                background: rgba(0, 0, 0, 0.9); color: #FFFFFF; font-size: 0.88rem; line-height: 1.55;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+                opacity: 0; transform: translateY(18px); pointer-events: none;
+                transition: opacity 0.35s ease, transform 0.35s var(--transition);
+            }
+            .project-card:hover .project-desc,
+            .project-card:focus-within .project-desc { opacity: 1; transform: none; }
+        }
         .project-tags {
             display: flex;
             gap: 0.35rem;
