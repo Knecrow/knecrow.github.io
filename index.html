@@ -1019,43 +1019,38 @@
             background: transparent;
             position: relative;
         }
-        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
-        .service-card {
-            background: #000000 !important;
-            border: 1px solid rgba(255, 255, 255, 0.55);
-            border-radius: 24px; padding: 2.5rem 2rem;
-            transition: all 0.4s var(--transition);
-            position: relative; overflow: hidden;
-            box-shadow: 0 0 14px rgba(255, 255, 255, 0.22), 0 25px 60px #000000;
+        .flip-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; }
+        .flip-card { perspective: 1000px; height: 220px; cursor: pointer; outline: none; }
+        .flip-inner {
+            position: relative; width: 100%; height: 100%;
+            transition: transform 0.6s var(--transition); transform-style: preserve-3d;
         }
-        .service-card::before {
-            content: ''; position: absolute; bottom: -60px; right: -60px;
-            width: 160px; height: 160px; border-radius: 50%;
-            background: rgba(255, 255, 255, 0.04); transition: all 0.5s var(--transition);
+        .flip-face {
+            position: absolute; inset: 0; display: flex; flex-direction: column; padding: 1.5rem;
+            backface-visibility: hidden; -webkit-backface-visibility: hidden;
+            background: #000000; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 20px;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.15), 0 12px 30px #000000;
         }
-        .service-card:hover::before { transform: scale(2); }
-        .service-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 0 30px rgba(255, 255, 255, 0.45), 0 30px 70px #000000;
-            border-color: #FFFFFF;
+        .flip-front { align-items: center; justify-content: center; gap: 1rem; text-align: center; color: #FFFFFF; }
+        .flip-word { font-family: 'Space Grotesk', sans-serif; font-size: 1.4rem; font-weight: 700; color: #FFFFFF; }
+        .flip-back {
+            transform: rotateY(180deg); justify-content: center; gap: 0.6rem;
+            border-color: #FFFFFF; box-shadow: 0 0 22px rgba(255, 255, 255, 0.35), 0 12px 30px #000000;
         }
-        .service-num {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 4rem; font-weight: 900; color: rgba(255, 255, 255, 0.08);
-            line-height: 1; margin-bottom: 1rem;
-            transition: color 0.4s;
+        .flip-title { font-weight: 700; color: #FFFFFF; font-size: 1rem; }
+        .flip-back p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
+        @media (hover: hover) { .flip-card:hover .flip-inner { transform: rotateY(180deg); } }
+        .flip-card.flipped .flip-inner, .flip-card:focus-visible .flip-inner { transform: rotateY(180deg); }
+        .flip-card:focus-visible .flip-back { outline: 2px solid #FFFFFF; outline-offset: 3px; }
+        @media (max-width: 1024px) { .flip-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 480px) {
+            .flip-grid { gap: 0.8rem; }
+            .flip-card { height: 190px; }
+            .flip-face { padding: 1.1rem; }
+            .flip-word { font-size: 1.15rem; }
+            .flip-back p { font-size: 0.82rem; }
         }
-        .service-card:hover .service-num { color: rgba(255, 255, 255, 0.25); }
-        .service-icon {
-            width: 52px; height: 52px; border-radius: 14px;
-            background: rgba(255, 255, 255, 0.07);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            display: flex; align-items: center; justify-content: center;
-            color: #FFFFFF; margin-bottom: 1.2rem;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
-        }
-        .service-title { font-size: 1.25rem; font-weight: 800; color: #FFFFFF; margin-bottom: 0.6rem; }
-        .service-desc { font-size: 0.95rem; color: var(--text-muted); line-height: 1.7; }
+        @media (prefers-reduced-motion: reduce) { .flip-inner { transition: none; } }
 
         /* ===================================
            SECTION 6 — TESTIMONIALS
@@ -1280,45 +1275,6 @@
             text-shadow: 0 0 30px rgba(255,255,255,0.5);
         }
 
-        /* ===== ENGINEERING PHILOSOPHY SECTION ===== */
-        #philosophy {
-            background: transparent;
-            padding: 3.5rem 6%;
-            position: relative;
-        }
-        .philosophy-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1.8rem;
-            margin: 2.5rem 0 0;
-        }
-        .philosophy-card {
-            background: #000000 !important;
-            border: 1px solid rgba(255, 255, 255, 0.55);
-            border-radius: var(--card-radius);
-            padding: 2.2rem 1.8rem;
-            box-shadow: 0 0 14px rgba(255, 255, 255, 0.22), 0 25px 60px #000000;
-            transition: all 0.35s var(--transition);
-            display: flex; flex-direction: column;
-        }
-        .philosophy-card:hover {
-            transform: translateY(-6px);
-            border-color: #FFFFFF;
-            box-shadow: 0 0 28px rgba(255, 255, 255, 0.45), 0 30px 70px #000000;
-        }
-        .philosophy-num {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 2rem; font-weight: 800; color: #FFFFFF;
-            line-height: 1; margin-bottom: 0.8rem; opacity: 0.85;
-        }
-        .philosophy-title {
-            font-size: 1.05rem; font-weight: 800; color: #FFFFFF;
-            margin-bottom: 0.6rem; font-family: 'Space Grotesk', sans-serif;
-        }
-        .philosophy-desc {
-            font-size: 0.85rem; color: var(--text-muted); line-height: 1.7;
-        }
-
         /* ===== MODAL BENCHMARKS & TRADEOFF BOX ===== */
         .modal-benchmarks-grid {
             display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem;
@@ -1370,14 +1326,12 @@
             .hero-btns { justify-content: center; }
             .hero-stats { justify-content: center; }
             .hero-right { margin-top: 2.5rem; }
-            .philosophy-grid { grid-template-columns: 1fr; margin: 2.5rem 0 0; }
             .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
             .project-card.featured { grid-column: auto; display: block; }
             .project-card.featured 
         }
         @media (max-width: 768px) {
             section { padding: 2.5rem 5%; }
-            #philosophy { padding: 2.5rem 5%; }
             #projects { padding: 2.5rem 0 2.5rem; }
             .projects-header-wrapper { padding: 0 5%; }
             .nav-links { display: none; }
@@ -1406,7 +1360,6 @@
             .footer-links { flex-wrap: wrap; justify-content: center; }
             .hero-stats { gap: 1.5rem; flex-wrap: wrap; margin-top: 2.5rem; }
             .tech-grid { gap: 0.6rem; }
-            .philosophy-grid { grid-template-columns: 1fr; }
             .modal-benchmarks-grid { grid-template-columns: 1fr; }
 
             /* Fluid Testimonials on Mobile */
@@ -1426,7 +1379,7 @@
                 backdrop-filter: blur(16px) saturate(140%) !important;
                 -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
             }
-            .tech-item, .contact-item, .contact-form, .hero-tag, .badge, .project-card, .service-card, .social-btn {
+            .tech-item, .contact-item, .contact-form, .hero-tag, .badge, .project-card, .social-btn {
                 backdrop-filter: none !important;
                 -webkit-backdrop-filter: none !important;
             }
@@ -1449,7 +1402,6 @@
 
         @media (max-width: 480px) {
             section { padding: 2rem 4.5%; }
-            #philosophy { padding: 2rem 4.5%; }
             #projects { padding: 2rem 0 2rem; }
             .projects-header-wrapper { padding: 0 4.5%; }
             #hero h1 { font-size: 2rem; }
@@ -1460,7 +1412,6 @@
             .badge { font-size: 0.65rem; padding: 0.35rem 0.7rem; }
             .contact-form { padding: 1.6rem 1rem; }
             .project-body { padding: 1rem 1.1rem; }
-            .service-card { padding: 2rem 1.4rem; }
         }
         /* Mobile/tablet hero: photo first, readable text, compact controls */
         @media (max-width: 1024px) {
@@ -1803,36 +1754,6 @@
 </section>
 
 <!-- ===================================
-     ENGINEERING PHILOSOPHY SECTION
-==================================== -->
-<section id="philosophy">
-    <div style="max-width:680px; margin-bottom:2.2rem;">
-        <h2 class="section-title reveal">How I Think &amp; Build</h2>
-        <p class="section-desc reveal" style="margin-top:0.8rem;">A few simple ideas that guide how I approach my work.</p>
-    </div>
-    <div class="philosophy-grid">
-        <div class="philosophy-card reveal from-scale" style="transition-delay: 0.1s;">
-            <div class="philosophy-title">Build Things People Can Use</div>
-            <div class="philosophy-desc">
-                Most of my apps started from a real need, often my own. Several of them work offline and keep data on the phone, so they stay private.
-            </div>
-        </div>
-        <div class="philosophy-card reveal from-scale" style="transition-delay: 0.2s;">
-            <div class="philosophy-title">Care About the Details</div>
-            <div class="philosophy-desc">
-                Whether it's a button animation, a schedule or a requirements document, I keep refining until it's clear and right.
-            </div>
-        </div>
-        <div class="philosophy-card reveal from-scale" style="transition-delay: 0.3s;">
-            <div class="philosophy-title">Learn by Doing</div>
-            <div class="philosophy-desc">
-                AI tools help me build fast, and every app, team and event teaches me something new. I use each one to understand what's happening underneath.
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ===================================
      PROJECTS SECTION
 ==================================== -->
 <section id="projects">
@@ -2115,44 +2036,60 @@
 ==================================== -->
 <section id="services">
     <div style="max-width:680px; margin-bottom:2.2rem;">
-        <h2 class="section-title reveal">What I Bring<br>to a Team</h2>
-        <p class="section-desc reveal" style="margin-top:0.8rem;">Where I can help today, and where I'm ready to grow:</p>
+        <h2 class="section-title reveal">How I Work</h2>
+        <p class="section-desc reveal" style="margin-top:0.8rem;">Hover or tap a card to flip it.</p>
     </div>
-    <div class="services-grid">
-        <div class="service-card reveal from-scale" style="transition-delay:0.0s;">
-            <div class="service-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+    <div class="flip-grid">
+        <div class="flip-card reveal from-scale" style="transition-delay:0.0s;" tabindex="0" role="button" aria-pressed="false" aria-label="Ideas into Prototypes">
+            <div class="flip-inner">
+                <div class="flip-face flip-front">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    <div class="flip-word">Prototype</div>
+                </div>
+                <div class="flip-face flip-back">
+                    <div class="flip-title">Ideas into Prototypes</div>
+                    <p>I turn rough ideas into quick working versions with AI tools, built around a real need.</p>
+                </div>
             </div>
-            <div class="service-title">Ideas into Prototypes</div>
-            <div class="service-desc">Turning rough ideas into quick working versions with AI tools, so a team can see and test them early.</div>
         </div>
-        <div class="service-card reveal from-scale" style="transition-delay:0.1s;">
-            <div class="service-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+        <div class="flip-card reveal from-scale" style="transition-delay:0.1s;" tabindex="0" role="button" aria-pressed="false" aria-label="An Eye for Detail">
+            <div class="flip-inner">
+                <div class="flip-face flip-front">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    <div class="flip-word">Detail</div>
+                </div>
+                <div class="flip-face flip-back">
+                    <div class="flip-title">An Eye for Detail</div>
+                    <p>From a button animation to a requirements document, I refine until it&#39;s clear.</p>
+                </div>
             </div>
-            <div class="service-title">An Eye for Detail</div>
-            <div class="service-desc">I notice when a layout, a plan or a document feels off, and I like fixing it.</div>
         </div>
-        <div class="service-card reveal from-scale" style="transition-delay:0.2s;">
-            <div class="service-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path><path d="m9 16 2 2 4-4"></path></svg>
+        <div class="flip-card reveal from-scale" style="transition-delay:0.2s;" tabindex="0" role="button" aria-pressed="false" aria-label="Keeping Work on Track">
+            <div class="flip-inner">
+                <div class="flip-face flip-front">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path><path d="m9 16 2 2 4-4"></path></svg>
+                    <div class="flip-word">On Track</div>
+                </div>
+                <div class="flip-face flip-back">
+                    <div class="flip-title">Keeping Work on Track</div>
+                    <p>Schedules, milestones and follow-ups, whether it&#39;s an app launch or an event.</p>
+                </div>
             </div>
-            <div class="service-title">Keeping Work on Track</div>
-            <div class="service-desc">Setting schedules and milestones and following up, whether it's an app launch or an event.</div>
         </div>
-        <div class="service-card reveal from-scale" style="transition-delay:0.3s;">
-            <div class="service-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        <div class="flip-card reveal from-scale" style="transition-delay:0.3s;" tabindex="0" role="button" aria-pressed="false" aria-label="Clear Communication">
+            <div class="flip-inner">
+                <div class="flip-face flip-front">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    <div class="flip-word">Communicate</div>
+                </div>
+                <div class="flip-face flip-back">
+                    <div class="flip-title">Clear Communication</div>
+                    <p>Clear documents, workflow maps and confident presentations to faculty panels.</p>
+                </div>
             </div>
-            <div class="service-title">Clear Communication</div>
-            <div class="service-desc">Writing requirements documents and workflow maps, and presenting to faculty panels with confidence.</div>
         </div>
     </div>
 </section>
-
-
-
-
 
 <!-- ===================================
      CONTACT SECTION
@@ -2390,6 +2327,12 @@
     }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
     revealEls.forEach(el => revealObserver.observe(el));
     document.querySelectorAll('.tech-item').forEach((el, i) => el.style.setProperty('--i', i));
+    document.querySelectorAll('.flip-card').forEach(card => {
+        const flip = () => card.setAttribute('aria-pressed', card.classList.toggle('flipped'));
+        // Hover already flips on mouse devices, so clicks only toggle on touch screens
+        card.addEventListener('click', () => { if (!matchMedia('(hover: hover)').matches) flip(); });
+        card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+    });
     const dhakaTime = document.getElementById('dhakaTime');
     if (dhakaTime) {
         const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit' });
