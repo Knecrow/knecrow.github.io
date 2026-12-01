@@ -33,7 +33,7 @@
         /* ---------- Loader / phone gate ---------- */
         .overlay {
             position: fixed; inset: 0; z-index: 50;
-            background: radial-gradient(ellipse at 50% 40%, #1a0b33 0%, #05030f 60%, #000000 100%);
+            background: radial-gradient(ellipse at 50% 40%, #0b1424 0%, #04060c 60%, #000000 100%);
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             gap: 1.4rem; text-align: center; padding: 2rem; transition: opacity 0.8s ease;
         }
@@ -42,8 +42,8 @@
         .overlay p { color: var(--muted); max-width: 440px; line-height: 1.6; }
         .loader-ring {
             width: 58px; height: 58px; border-radius: 50%;
-            border: 2px solid rgba(160, 120, 255, 0.2); border-top-color: #7dd3fc;
-            animation: spin 0.9s linear infinite; box-shadow: 0 0 24px rgba(125, 211, 252, 0.35);
+            border: 2px solid rgba(255, 255, 255, 0.12); border-top-color: #FFFFFF;
+            animation: spin 0.9s linear infinite;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
         .pill-btn {
@@ -58,8 +58,8 @@
         .hud-exit { position: fixed; top: 1.2rem; left: 1.2rem; z-index: 20; font-size: 0.85rem; padding: 0.55rem 1.1rem; }
         .hud-brand {
             position: fixed; top: 1.35rem; left: 50%; transform: translateX(-50%); z-index: 20;
-            font: 700 1rem 'Space Grotesk', sans-serif; letter-spacing: 2px; text-transform: uppercase; pointer-events: none;
-            background: linear-gradient(90deg, #7dd3fc, #c4b5fd, #f9a8d4); -webkit-background-clip: text; background-clip: text; color: transparent;
+            font: 700 0.9rem 'Space Grotesk', sans-serif; letter-spacing: 3px; text-transform: uppercase; pointer-events: none;
+            color: rgba(255, 255, 255, 0.85);
         }
         .hud-controls { position: fixed; left: 1.2rem; bottom: 1.2rem; z-index: 20; display: flex; flex-wrap: wrap; gap: 0.45rem; max-width: 460px; pointer-events: none; }
         .key {
@@ -72,15 +72,15 @@
             font-size: 0.7rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); pointer-events: none;
         }
         .speed-track { margin-top: 0.4rem; height: 4px; border-radius: 50px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
-        #speedFill { height: 100%; width: 0%; background: linear-gradient(90deg, #7dd3fc, #c4b5fd); box-shadow: 0 0 10px #7dd3fc; }
+        #speedFill { height: 100%; width: 0%; background: #FFFFFF; box-shadow: 0 0 8px rgba(255, 255, 255, 0.6); }
         #minimap {
             position: fixed; right: 1.2rem; bottom: 1.2rem; z-index: 20; width: 186px; height: 186px; border-radius: 50%;
-            border: 1px solid var(--line); background: rgba(5, 3, 15, 0.7); box-shadow: 0 0 20px rgba(125, 211, 252, 0.15); pointer-events: none;
+            border: 1px solid var(--line); background: rgba(4, 6, 12, 0.7); pointer-events: none;
         }
         .prompt {
             position: fixed; left: 50%; bottom: 3rem; transform: translateX(-50%); z-index: 20;
-            padding: 0.7rem 1.4rem; border-radius: 50px; background: rgba(5, 3, 15, 0.85);
-            border: 1px solid var(--accent); box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 45%, transparent);
+            padding: 0.7rem 1.4rem; border-radius: 50px; background: rgba(4, 6, 12, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.25); border-bottom: 2px solid var(--accent);
             font-weight: 600; font-size: 0.95rem; pointer-events: none; white-space: nowrap;
         }
         .prompt kbd { font: 700 0.8rem 'Space Grotesk', sans-serif; padding: 0.1rem 0.5rem; margin: 0 0.2rem; border-radius: 6px; background: #FFFFFF; color: #000000; }
@@ -100,11 +100,12 @@
 
         /* ---------- 3D labels ---------- */
         .label {
+            display: inline-flex; align-items: center; gap: 0.45rem;
             font: 700 0.85rem 'Space Grotesk', sans-serif; color: #FFFFFF; letter-spacing: 0.5px;
-            padding: 0.3rem 0.85rem; border-radius: 50px; background: rgba(5, 3, 15, 0.7);
-            border: 1px solid var(--c, #FFFFFF); box-shadow: 0 0 14px color-mix(in srgb, var(--c, #FFFFFF) 55%, transparent);
-            white-space: nowrap; transition: opacity 0.3s ease;
+            padding: 0.3rem 0.85rem; border-radius: 50px; background: rgba(4, 6, 12, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.22); white-space: nowrap; transition: opacity 0.3s ease;
         }
+        .label::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--c, #FFFFFF); }
         .label.small { font-size: 0.7rem; padding: 0.2rem 0.6rem; }
 
         /* ---------- Landing panel ---------- */
@@ -112,9 +113,9 @@
             position: fixed; top: 50%; right: 1.5rem; z-index: 30;
             width: min(440px, calc(100vw - 3rem)); max-height: calc(100vh - 6rem); overflow-y: auto;
             transform: translateY(-50%); padding: 1.8rem;
-            background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 14%, #05030f) 0%, rgba(5, 3, 15, 0.95) 45%);
-            border: 1px solid var(--accent); border-radius: 22px;
-            box-shadow: 0 0 34px color-mix(in srgb, var(--accent) 40%, transparent), 0 30px 70px #000000;
+            background: rgba(6, 8, 14, 0.94);
+            border: 1px solid rgba(255, 255, 255, 0.16); border-top: 2px solid var(--accent); border-radius: 22px;
+            box-shadow: 0 30px 70px #000000;
             animation: panel-in 0.4s ease;
         }
         @keyframes panel-in { from { opacity: 0; transform: translate(30px, -50%); } }
@@ -124,11 +125,11 @@
         .panel h3 { font: 700 1rem 'Space Grotesk', sans-serif; margin: 1.1rem 0 0.3rem; }
         .panel ul { list-style: none; display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.4rem; }
         .panel li { position: relative; padding-left: 1rem; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
-        .panel li::before { content: '–'; position: absolute; left: 0; color: var(--accent); }
+        .panel li::before { content: '–'; position: absolute; left: 0; color: rgba(255, 255, 255, 0.45); }
         .tags { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.4rem 0 0.6rem; }
         .tags span {
             font-size: 0.75rem; font-weight: 600; color: #E2E8F0; padding: 0.25rem 0.7rem; border-radius: 50px;
-            border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent);
+            border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.04);
         }
         .panel-links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
         .panel-links .pill-btn { font-size: 0.82rem; padding: 0.55rem 1.1rem; }
@@ -206,7 +207,7 @@ const PROJECTS = [
       links: [['Repository', 'https://github.com/Knecrow/Battleframe']] },
 ];
 // One gem colour per moon, same order as PROJECTS
-const GEMS = ['#f43f5e', '#10b981', '#3b82f6', '#f59e0b', '#a855f7', '#22d3ee', '#f472b6', '#84cc16'];
+const GEMS = ['#c0394f', '#1f9d74', '#3b6fd8', '#c98a2b', '#8a4fc9', '#2a9bb0', '#c4507f', '#6f9a2e'];
 
 const SKILLS = ['HTML / CSS', 'Python', 'Java', 'C / C++', 'AI Tools', 'Git & GitHub', 'Figma / UI Design', 'SQL',
     'Microsoft Office', 'Google Workspace', 'Notion', 'Project Coordination', 'Communication & Teamwork',
@@ -279,11 +280,11 @@ const CONTENT = {
 // WORLD LAYOUT (world units; the ship starts at 0,0,0 facing -Z)
 // =====================================================================
 const PLANETS = [
-    { id: 'about',      label: 'About',      type: 1, pos: [-20, 0, -110],  r: 12, css: '#5eead4', rim: [0.25, 1.0, 0.75] },
-    { id: 'experience', label: 'Experience', type: 2, pos: [150, 8, -230],  r: 15, css: '#c4b5fd', rim: [0.8, 0.7, 1.0] },
-    { id: 'skills',     label: 'Skills',     type: 3, pos: [-165, -6, -255], r: 14, css: '#38bdf8', rim: [0.2, 0.8, 1.0] },
-    { id: 'projects',   label: 'Projects',   type: 4, pos: [80, 0, -430],   r: 19, css: '#f472b6', rim: [1.0, 0.35, 0.7] },
-    { id: 'contact',    label: 'Contact',    type: 5, pos: [245, 10, -540], r: 11, css: '#e0f2fe', rim: [0.6, 0.85, 1.0] },
+    { id: 'about',      label: 'About',      type: 1, pos: [-20, 0, -110],  r: 12, css: '#7dd3c0', rim: [0.25, 0.6, 0.55] },
+    { id: 'experience', label: 'Experience', type: 2, pos: [150, 8, -230],  r: 15, css: '#b4b8d4', rim: [0.55, 0.55, 0.7] },
+    { id: 'skills',     label: 'Skills',     type: 3, pos: [-165, -6, -255], r: 14, css: '#7cc4e0', rim: [0.2, 0.55, 0.75] },
+    { id: 'projects',   label: 'Projects',   type: 4, pos: [80, 0, -430],   r: 19, css: '#f0915a', rim: [0.8, 0.3, 0.15] },
+    { id: 'contact',    label: 'Contact',    type: 5, pos: [245, 10, -540], r: 11, css: '#cfe3f0', rim: [0.5, 0.65, 0.8] },
 ];
 const BLACK_HOLE = { pos: [-310, 35, -630], r: 22, gravity: 230, kill: 27 };
 const PULSAR = { pos: [380, -25, -760] };
@@ -338,8 +339,9 @@ async function start() {
     const additive = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
 
     // ---------- Renderer, bloom, labels ----------
-    const dpr = Math.min(devicePixelRatio, 1.5);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    let dpr = Math.min(devicePixelRatio, 1.25);
+    // No canvas MSAA: everything is drawn into the composer's own (multisampled) target instead
+    const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
     renderer.setPixelRatio(dpr);
     renderer.setSize(innerWidth, innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -348,14 +350,14 @@ async function start() {
     document.body.prepend(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x05030f, 0.0008);
+    scene.fog = new THREE.FogExp2(0x02030a, 0.0008);
     const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.5, 9000);
 
-    const composer = new EffectComposer(renderer);
+    const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth * dpr, innerHeight * dpr, { type: THREE.HalfFloatType, samples: 4 }));
     composer.setPixelRatio(dpr);
     composer.setSize(innerWidth, innerHeight);
     composer.addPass(new RenderPass(scene, camera));
-    const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.85, 0.55, 0.82);
+    const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.45, 0.4, 0.9);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
 
@@ -366,7 +368,7 @@ async function start() {
 
     const uTime = { value: 0 };
     const sunPos = V3(SUN_POS);
-    scene.add(new THREE.AmbientLight(0x8b80ff, 0.35));
+    scene.add(new THREE.AmbientLight(0x6b7a99, 0.28));
     const sunLight = new THREE.DirectionalLight(0xffe2b8, 2.0);
     sunLight.position.copy(sunPos);
     scene.add(sunLight);
@@ -395,29 +397,35 @@ async function start() {
     // =================================================================
     const sky = new THREE.Group();
     scene.add(sky);
-    const nebula = new THREE.Mesh(new THREE.SphereGeometry(3800, 64, 32), new THREE.ShaderMaterial({
-        side: THREE.BackSide, depthWrite: false, fog: false,
-        vertexShader: `varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-        fragmentShader: `varying vec3 vDir; ${NOISE}
-            void main() {
-                vec3 d = normalize(vDir);
-                float n1 = fbm(d * 2.5 + vec3(1.7, 9.2, 3.1));
-                float n2 = fbm(d * 5.0 + n1 * 2.0);
-                float band = smoothstep(0.45, 0.0, abs(d.y + 0.15 + (n1 - 0.5) * 0.7));
-                vec3 col = vec3(0.006, 0.004, 0.02);
-                col += vec3(0.34, 0.06, 0.55) * pow(n2, 3.0) * (0.5 + band * 1.2);
-                col += vec3(0.02, 0.28, 0.55) * pow(fbm(d * 3.5 + 4.0), 3.0) * 1.6;
-                col += vec3(0.65, 0.1, 0.3) * pow(fbm(d * 4.0 - 2.0), 4.0) * 2.0 * band;
-                col += vec3(0.1, 0.4, 0.35) * pow(fbm(d * 6.0 + 9.0), 5.0) * 1.5;
-                gl_FragColor = vec4(col, 1.0);
-            }`,
-    }));
-    nebula.renderOrder = -2;
-    sky.add(nebula);
+    {
+        // The nebula is painted ONCE into a cube texture at startup, then reused as the backdrop.
+        // (Drawing this noise every frame was the main cause of lag.)
+        const bakeScene = new THREE.Scene();
+        bakeScene.add(new THREE.Mesh(new THREE.SphereGeometry(100, 64, 32), new THREE.ShaderMaterial({
+            side: THREE.BackSide, depthWrite: false,
+            vertexShader: `varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+            fragmentShader: `varying vec3 vDir; ${NOISE}
+                void main() {
+                    vec3 d = normalize(vDir);
+                    float n1 = fbm(d * 2.5 + vec3(1.7, 9.2, 3.1));
+                    float n2 = fbm(d * 5.0 + n1 * 2.0);
+                    // One faint wisp across part of the sky, the rest near-black
+                    float band = smoothstep(0.4, 0.0, abs(d.y + 0.1 + (n1 - 0.5) * 0.7)) * smoothstep(-0.6, 0.4, d.x + n1 * 0.5);
+                    vec3 col = vec3(0.003, 0.004, 0.011);
+                    col += vec3(0.04, 0.11, 0.22) * pow(n2, 3.0) * band * 1.6;
+                    col += vec3(0.1, 0.05, 0.2) * pow(fbm(d * 3.5 + 4.0), 4.0) * band * 1.4;
+                    col += vec3(0.02, 0.09, 0.11) * pow(fbm(d * 6.0 + 9.0), 5.0) * 0.9;
+                    gl_FragColor = vec4(col, 1.0);
+                }`,
+        })));
+        const cubeRT = new THREE.WebGLCubeRenderTarget(1024, { type: THREE.HalfFloatType });
+        new THREE.CubeCamera(1, 1000, cubeRT).update(renderer, bakeScene);
+        scene.background = cubeRT.texture;
+    }
 
     {
         const N = 7000, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), size = new Float32Array(N), phase = new Float32Array(N);
-        const palette = [[1, 1, 1], [0.7, 0.82, 1], [1, 0.86, 0.62], [1, 0.62, 0.5], [0.82, 0.72, 1]];
+        const palette = [[1, 1, 1], [0.78, 0.86, 1], [0.86, 0.9, 1], [1, 0.9, 0.75], [0.8, 0.85, 1]];
         const v = new THREE.Vector3();
         for (let i = 0; i < N; i++) {
             v.randomDirection().multiplyScalar(3500);
@@ -435,7 +443,7 @@ async function start() {
             uniforms: { time: uTime, dpr: { value: dpr } }, ...additive, fog: false,
             vertexShader: `attribute vec3 aColor; attribute float aSize; attribute float aPhase; uniform float time; uniform float dpr;
                 varying vec3 vColor; varying float vTw;
-                void main() { vColor = aColor; vTw = 0.6 + 0.4 * sin(time * (1.0 + aPhase * 0.3) + aPhase * 6.0);
+                void main() { vColor = aColor; vTw = 0.8 + 0.2 * sin(time * (0.6 + aPhase * 0.2) + aPhase * 6.0);
                     gl_PointSize = aSize * dpr * (0.7 + 0.5 * vTw); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
             fragmentShader: `varying vec3 vColor; varying float vTw;
                 void main() { float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); gl_FragColor = vec4(vColor * (0.6 + vTw * 0.6), a); }`,
@@ -458,7 +466,7 @@ async function start() {
     // =================================================================
     const sun = new THREE.Mesh(new THREE.SphereGeometry(70, 48, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.5, 1.5), fog: false }));
     sun.position.copy(sunPos);
-    sun.add(makeGlow(700, 0xffc46b, 0.75), makeGlow(1800, 0xff8a3d, 0.25));
+    sun.add(makeGlow(600, 0xffc46b, 0.55), makeGlow(1600, 0xff8a3d, 0.12));
     scene.add(sun);
 
     // =================================================================
@@ -486,20 +494,22 @@ async function start() {
             vec3 albedo = vec3(0.5);
             vec3 emissive = vec3(0.0);
         #if TYPE == 1
-            // Aurora World: indigo surface with living green/pink aurora ribbons
-            albedo = mix(vec3(0.05, 0.03, 0.18), vec3(0.14, 0.07, 0.32), fbm(p * 3.0));
-            float w = fbm(p * 2.0 + vec3(0.0, time * 0.05, time * 0.03));
-            float r1 = sin(p.y * 7.0 + w * 7.0 + time * 0.35);
-            float ribbon = pow(1.0 - abs(r1), 6.0) * smoothstep(0.15, 0.6, fbm(p * 3.0 + time * 0.04));
-            vec3 ac = mix(vec3(0.1, 1.0, 0.55), vec3(1.0, 0.25, 0.75), smoothstep(0.3, 0.7, fbm(p * 1.5 + 5.0)));
-            emissive = ac * ribbon * 1.4;
+            // Aurora World: dark indigo, faint aurora ribbons that show mostly on the night side
+            albedo = mix(vec3(0.06, 0.06, 0.14), vec3(0.12, 0.11, 0.22), fbm(p * 3.0));
+            float w = fbm(p * 2.0 + vec3(0.0, time * 0.04, time * 0.02));
+            float r1 = sin(p.y * 7.0 + w * 7.0 + time * 0.25);
+            float ribbon = pow(clamp(1.0 - abs(r1), 0.0, 1.0), 6.0) * smoothstep(0.2, 0.6, fbm(p * 3.0 + time * 0.03));
+            vec3 ac = mix(vec3(0.15, 0.75, 0.5), vec3(0.45, 0.35, 0.85), smoothstep(0.4, 0.8, fbm(p * 1.5 + 5.0)));
+            float night = 0.2 + 0.8 * smoothstep(0.25, -0.35, dot(N, L));
+            emissive = ac * ribbon * 0.55 * night;
         #elif TYPE == 2
-            // Prism World: crystal facets shifting through rainbow colours
-            float t = dot(N, V) * 2.0 + dot(N, vec3(0.3, 0.8, 0.5)) * 1.5 + time * 0.12;
+            // Prism World: smoky crystal; colour only glints where sunlight hits a facet
+            float t = dot(N, V) * 2.0 + dot(N, vec3(0.3, 0.8, 0.5)) * 1.5 + time * 0.05;
             vec3 pal = 0.5 + 0.5 * cos(6.2831 * (t + vec3(0.0, 0.33, 0.67)));
-            albedo = mix(vec3(0.55, 0.6, 0.78), pal, 0.6);
+            albedo = mix(vec3(0.2, 0.22, 0.28), pal * 0.5, 0.18);
             vec3 H = normalize(L + V);
-            emissive = pal * 0.18 + vec3(pow(max(dot(N, H), 0.0), 60.0) * 1.6);
+            float spec = pow(max(dot(N, H), 0.0), 50.0);
+            emissive = mix(vec3(1.0), pal, 0.6) * spec * 0.9;
         #elif TYPE == 3
             // Circuit World: dark planet with pulsing cyan and gold circuit traces
             vec2 uv = vec2(atan(p.z, p.x) / 6.2831 + 0.5, p.y * 0.5 + 0.5);
@@ -510,27 +520,27 @@ async function start() {
             float node = smoothstep(0.2, 0.1, length(f - 0.5)) * step(0.82, h);
             float mask = max(max(lineH, lineV), node);
             float pulse = pow(fract(uv.x * 3.0 + uv.y * 2.0 - time * 0.25 + h * 0.3), 12.0);
-            vec3 c = mix(vec3(0.1, 0.9, 1.0), vec3(1.0, 0.75, 0.2), step(0.7, hash(vec3(cell, 7.0))));
-            albedo = vec3(0.03, 0.05, 0.08) + 0.05 * fbm(p * 6.0);
-            emissive = c * mask * (0.35 + pulse * 2.6);
+            vec3 c = mix(vec3(0.2, 0.75, 0.9), vec3(0.95, 0.75, 0.35), step(0.92, hash(vec3(cell, 7.0))));
+            albedo = vec3(0.06, 0.07, 0.09) + 0.05 * fbm(p * 6.0);
+            emissive = c * mask * (0.1 + pulse * 0.9);
         #elif TYPE == 4
-            // Plasma Core: swirling magenta-orange plasma, glows like a baby star
-            float n = fbm(p * 2.2 + vec3(time * 0.12, -time * 0.08, time * 0.05));
-            float n2 = fbm(p * 4.5 + n * 2.5 - vec3(time * 0.1));
-            vec3 pc = mix(vec3(0.85, 0.05, 0.55), vec3(1.0, 0.5, 0.1), smoothstep(0.35, 0.75, n2));
-            pc = mix(pc, vec3(1.0, 0.9, 0.7), pow(n2, 4.0) * 1.5);
+            // Plasma Core: deep ember-red with slow, darker swirls and a few hot veins
+            float n = fbm(p * 2.2 + vec3(time * 0.05, -time * 0.035, time * 0.02));
+            float n2 = fbm(p * 4.5 + n * 2.5 - vec3(time * 0.04));
+            vec3 pc = mix(vec3(0.22, 0.03, 0.02), vec3(0.75, 0.22, 0.04), smoothstep(0.4, 0.8, n2));
+            pc += vec3(1.0, 0.65, 0.3) * pow(n2, 5.0) * 0.7;
             albedo = vec3(0.0);
-            emissive = pc * (0.55 + n * 0.9);
+            emissive = pc * (0.35 + n * 0.6);
         #else
             // Beacon World: pearl surface with a soft sheen and a glowing signal band
             float pn = fbm(p * 4.0);
-            albedo = vec3(0.7, 0.72, 0.8) * (0.85 + 0.15 * pn);
+            albedo = vec3(0.52, 0.55, 0.6) * (0.85 + 0.15 * pn);
             vec3 sheen = 0.5 + 0.5 * cos(6.2831 * (dot(N, V) * 1.2 + vec3(0.0, 0.1, 0.25) + 0.6));
-            albedo = mix(albedo, sheen, 0.2);
-            emissive = vec3(0.5, 0.85, 1.0) * smoothstep(0.035, 0.0, abs(p.y)) * (0.9 + 0.6 * sin(time * 3.0));
+            albedo = mix(albedo, sheen * 0.6, 0.08);
+            emissive = vec3(0.45, 0.75, 0.95) * smoothstep(0.03, 0.0, abs(p.y)) * (0.35 + 0.2 * sin(time * 2.0));
         #endif
             float rim = pow(clamp(1.0 - dot(N, V), 0.0, 1.0), 3.0);
-            vec3 col = albedo * (0.1 + diff * 1.05) + emissive + rimColor * rim * (0.3 + 0.7 * diff);
+            vec3 col = albedo * (0.08 + diff * 1.0) + emissive + rimColor * rim * (0.15 + 0.45 * diff);
             // A single NaN pixel would smear into a black block through the bloom pass
             if (any(isnan(col)) || any(isinf(col))) col = vec3(0.0);
             gl_FragColor = vec4(max(col, 0.0), 1.0);
@@ -543,7 +553,7 @@ async function start() {
                 gl_Position = projectionMatrix * viewMatrix * w; }`,
         fragmentShader: `uniform vec3 color; uniform float power; varying vec3 vN; varying vec3 vW;
             void main() { vec3 V = normalize(cameraPosition - vW); float f = pow(clamp(1.0 - abs(dot(normalize(vN), V)), 0.0, 1.0), power);
-                gl_FragColor = vec4(color * f * 1.3, f); }`,
+                gl_FragColor = vec4(color * f * 0.7, f); }`,
     });
 
     const makeLabel = (text, css, small = false) => {
@@ -574,7 +584,7 @@ async function start() {
             const shardGroup = new THREE.Group();
             shardGroup.rotation.set(0.35, 0, 0.15);
             const shards = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 0), new THREE.MeshStandardMaterial({
-                color: 0xe9e3ff, emissive: 0x7c5cff, emissiveIntensity: 0.9, metalness: 0.3, roughness: 0.12, flatShading: true }), 70);
+                color: 0x9aa3b5, emissive: 0x2a3550, emissiveIntensity: 0.5, metalness: 0.4, roughness: 0.2, flatShading: true }), 70);
             const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3();
             for (let i = 0; i < 70; i++) {
                 const a = Math.random() * Math.PI * 2, rad = p.r * (1.6 + Math.random() * 0.9);
@@ -589,15 +599,15 @@ async function start() {
             animated.push(dt => { shardGroup.rotation.y += dt * 0.12; });
         }
         if (p.type === 4) {
-            group.add(makeGlow(p.r * 5, 0xff5fb0, 0.55));
-            const glow = new THREE.PointLight(0xff5fb0, 2500, 160, 1.6);
+            group.add(makeGlow(p.r * 4.5, 0xff6a2a, 0.22));
+            const glow = new THREE.PointLight(0xff7a3a, 900, 160, 1.6);
             group.add(glow);
         }
         if (p.type === 5) {
             // Signal rings rippling outward from the Beacon World
             const rings = [0, 1, 2].map(i => {
                 const ring = new THREE.Mesh(new THREE.RingGeometry(0.97, 1.0, 128),
-                    new THREE.MeshBasicMaterial({ color: new THREE.Color(1.2, 2.0, 2.6), side: THREE.DoubleSide, ...additive }));
+                    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 0.8, 1.0), side: THREE.DoubleSide, ...additive }));
                 ring.rotation.x = -Math.PI / 2;
                 group.add(ring);
                 return { ring, phase: i / 3 };
@@ -605,7 +615,7 @@ async function start() {
             animated.push((dt, t) => rings.forEach(({ ring, phase }) => {
                 const k = (t * 0.3 + phase) % 1;
                 ring.scale.setScalar(p.r * (1.15 + k * 3.2));
-                ring.material.opacity = Math.pow(1 - k, 1.6) * 0.9;
+                ring.material.opacity = Math.pow(1 - k, 1.6) * 0.5;
             }));
         }
 
@@ -623,8 +633,8 @@ async function start() {
         const group = new THREE.Group();
         const color = new THREE.Color(GEMS[i]);
         const mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(2.8, 1), new THREE.MeshStandardMaterial({
-            color, emissive: color, emissiveIntensity: 0.35, metalness: 0.35, roughness: 0.18, flatShading: true }));
-        group.add(mesh, makeGlow(12, GEMS[i], 0.5));
+            color: color.clone().multiplyScalar(0.6), emissive: color, emissiveIntensity: 0.06, metalness: 0.4, roughness: 0.3, flatShading: true }));
+        group.add(mesh, makeGlow(10, GEMS[i], 0.12));
         const label = makeLabel(proj.name, GEMS[i], true);
         label.position.set(0, 4.8, 0);
         group.add(label);
@@ -699,7 +709,7 @@ async function start() {
     const beamMat = new THREE.ShaderMaterial({
         side: THREE.DoubleSide, ...additive,
         vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-        fragmentShader: `varying vec2 vUv; void main() { float a = pow(clamp(1.0 - vUv.y, 0.0, 1.0), 1.6) * 0.55; gl_FragColor = vec4(vec3(0.55, 0.8, 1.4) * a, a); }`,
+        fragmentShader: `varying vec2 vUv; void main() { float a = pow(clamp(1.0 - vUv.y, 0.0, 1.0), 1.6) * 0.32; gl_FragColor = vec4(vec3(0.55, 0.8, 1.4) * a, a); }`,
     });
     [0, Math.PI].forEach(rx => { const b = new THREE.Mesh(beamGeo, beamMat); b.rotation.x = rx; tilted.add(b); });
     const pulsarLabel = makeLabel('Pulsar', '#93c5fd');
@@ -722,7 +732,7 @@ async function start() {
                 vec3 c = mix(vec3(0.55, 0.2, 1.0), vec3(0.15, 0.9, 1.0), arms);
                 float edge = smoothstep(1.0, 0.7, r);
                 vec3 col = c * (0.35 + n) * edge * (0.5 + arms) + vec3(1.0, 0.95, 1.0) * smoothstep(0.32, 0.0, r) * 1.6;
-                gl_FragColor = vec4(col * edge, edge);
+                gl_FragColor = vec4(col * edge * 0.55, edge);
             }`,
     });
     const portals = WORMHOLES.map(pos => {
@@ -730,8 +740,8 @@ async function start() {
         group.position.set(...pos);
         const face = new THREE.Group();
         face.add(new THREE.Mesh(new THREE.CircleGeometry(13, 96), portalMat));
-        face.add(new THREE.Mesh(new THREE.TorusGeometry(13, 0.35, 12, 120), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.2, 1.8, 2.8) })));
-        group.add(face, makeGlow(60, 0x8b5cf6, 0.5));
+        face.add(new THREE.Mesh(new THREE.TorusGeometry(13, 0.3, 12, 120), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.7, 0.85, 1.2) })));
+        group.add(face, makeGlow(50, 0x8b7cf6, 0.2));
         const label = makeLabel('Wormhole', '#c4b5fd', true);
         label.position.set(0, 17, 0);
         group.add(label);
@@ -940,7 +950,7 @@ async function start() {
         const w = map.width, cx = w / 2, cy = w / 2;
         mctx.clearRect(0, 0, w, w);
         const toMap = v => [cx + (v.x - WC.x) * MAP_SCALE, cy + (v.z - WC.z) * MAP_SCALE];
-        mctx.strokeStyle = 'rgba(160,140,255,0.18)';
+        mctx.strokeStyle = 'rgba(255,255,255,0.12)';
         mctx.beginPath(); mctx.arc(cx, cy, w / 2 - 16, 0, Math.PI * 2); mctx.stroke();
         mctx.textAlign = 'center';
         bodies.forEach(b => {
@@ -991,9 +1001,29 @@ async function start() {
     let edgeWarned = false, gravityWarned = false, wormholeHinted = false, portalCooldown = 0, frameCount = 0;
     camera.position.set(0, 6, 18);
 
+    // Auto-quality: if the frame rate stays low, render at a lower resolution
+    // Conservative on purpose: some screens/browsers cap at 30 fps, and we don't want to blur those for nothing
+    const perf = { time: -3, frames: 0 }; // 3 s warm-up while shaders compile
+    function adaptQuality(rawDt) {
+        if (document.hidden) return;
+        perf.time += rawDt;
+        if (perf.time < 0) return;
+        perf.frames++;
+        if (perf.time < 3) return;
+        const fps = perf.frames / perf.time;
+        perf.time = 0; perf.frames = 0;
+        if (fps < 40 && dpr > 0.85) {
+            dpr = Math.max(0.85, dpr - 0.15);
+            renderer.setPixelRatio(dpr);
+            composer.setPixelRatio(dpr);
+        }
+    }
+
     function frame() {
-        const dt = Math.min(clock.getDelta(), 0.05);
+        const rawDt = clock.getDelta();
+        const dt = Math.min(rawDt, 0.05);
         const t = clock.elapsedTime;
+        adaptQuality(rawDt);
         uTime.value = t;
         sky.position.copy(camera.position);
 
@@ -1183,7 +1213,7 @@ async function start() {
         }
 
         $('speedFill').style.width = `${Math.min(100, Math.abs(state.speed) / BOOST_MAX * 100)}%`;
-        drawMinimap();
+        if (frameCount % 2 === 0) drawMinimap();
 
         composer.render();
         labelRenderer.render(scene, camera);
